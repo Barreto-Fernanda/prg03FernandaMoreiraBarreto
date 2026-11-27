@@ -8,7 +8,7 @@ import java.io.IOException;
 import java.util.Properties;
 
 // Lê o application.properties UMA vez e entrega os valores a quem precisar
-// (o JPAUtil, para o Hibernate, e o MigracaoBanco, para o Flyway).
+// o Spring Data, para o Hibernate, e o MigracaoBanco, para o Flyway.
 // Assim a senha e a URL do banco ficam escritas em um lugar só.
 public final class ConfiguracaoBanco {
 

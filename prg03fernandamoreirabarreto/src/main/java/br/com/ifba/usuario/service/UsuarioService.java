@@ -2,7 +2,7 @@ package br.com.ifba.usuario.service;
 
 // Exceção de regra de negócio genérica (CPF inválido, senha curta, palavra proibida)
 import br.com.ifba.infrastructure.exception.NegocioException;
-// Contrato do DAO: o Service só conhece a interface, nunca a classe UsuarioDao
+// Contrato do DAO: o Service só conhece a interface, nunca a implementação concreta
 import br.com.ifba.usuario.dao.UsuarioIDao;
 // Entidade com a qual este Service trabalha
 import br.com.ifba.usuario.entity.Usuario;
