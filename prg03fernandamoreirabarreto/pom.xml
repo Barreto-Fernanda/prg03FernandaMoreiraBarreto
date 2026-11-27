@@ -77,6 +77,13 @@
             <artifactId>spring-boot-starter</artifactId>
             <version>3.2.0</version>
         </dependency>
+                <!-- Spring Data JPA: gera, em tempo de execução, a implementação dos repositórios
+             (interfaces que estendem JpaRepository). Traz também o pool de conexões (HikariCP). -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+            <version>3.2.0</version>
+        </dependency>
     </dependencies>
 </project>
        
