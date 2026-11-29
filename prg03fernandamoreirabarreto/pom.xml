@@ -17,24 +17,7 @@
             <version>5.10.2</version>
             <scope>test</scope>
         </dependency>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-api</artifactId>
-            <version>5.6.0</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-params</artifactId>
-            <version>5.6.0</version>
-            <scope>test</scope>
-        </dependency>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter-engine</artifactId>
-            <version>5.6.0</version>
-            <scope>test</scope>
-        </dependency>
+        
 
         <!-- JPA + Hibernate (implementa a JPA) -->
         <dependency>
@@ -83,6 +66,17 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
             <version>3.2.0</version>
+        </dependency>
+                <!-- Ferramentas de teste do Spring Boot. Traz o @DataJpaTest, que sobe só a parte de
+             persistência (entidades + repositórios) para testar as consultas com o banco real.
+             scope test: só existe na hora dos testes, não vai para a aplicação.
+             Também traz o JUnit 5.10, por isso apagamos acima as versões 5.6.0 antigas:
+             duas versões da mesma biblioteca podem quebrar em tempo de execução. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <version>3.2.0</version>
+            <scope>test</scope>
         </dependency>
     </dependencies>
 </project>

@@ -76,6 +76,11 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
     public void setLogin(String login) { this.login = login; }
     public String getSenha() { return senha; }
     public void setSenha(String senha) { this.senha = senha; }
+    
+    // O cargo é a função do usuário (coluna criada pela migration V2).
+    // Precisa de getter e setter para o resto do sistema (e os testes) ler e preencher o valor
+    public String getCargo() { return cargo; }
+    public void setCargo(String cargo) { this.cargo = cargo; }
 
     @Override
     public boolean autenticar(String login, String senha) {
