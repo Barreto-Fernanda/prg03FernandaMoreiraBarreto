@@ -89,14 +89,24 @@ public class UsuarioService implements UsuarioIService {
             throw new NegocioException("Login contém palavra não permitida.");
         }
 
-        // Regra 4: o login não pode pertencer a OUTRO usuário.
-        // Busca quem já usa este login (null se ninguém usa)
-        Usuario existente = dao.findByLogin(usuario.getLogin());
+                // Regra 4: o login não pode pertencer a OUTRO usuário.
+        // ANTES: o Service buscava o usuário INTEIRO no banco só para testar se veio null.
+        // AGORA: faz a pergunta direta ("existe?"), e o banco responde só sim ou não,
+        // sem trazer nenhum dado do usuário.
+        boolean loginEmUso;
+        if (usuario.getId() == null) {
+            // Usuário novo (ainda sem id): qualquer usuário com este login já é "outro"
+            loginEmUso = dao.existsByLogin(usuario.getLogin());
+        } else {
+            // Usuário em edição: só conta se o login pertencer a alguém com id DIFERENTE do dele,
+            // porque manter o próprio login não é repetição.
+            // Não usamos existsByLoginAndIdNot com id nulo: em SQL, "id <> NULL" nunca é
+            // verdadeiro, e um login repetido passaria despercebido.
+            loginEmUso = dao.existsByLoginAndIdNot(usuario.getLogin(), usuario.getId());
+        }
 
-        // "Repetido" só se achou alguém E esse alguém não é o próprio usuário.
-        // Usuário novo tem id null, então qualquer existente conta como repetido.
-        // Na edição, o id do existente é igual ao do usuário, então não é repetido
-        if (existente != null && !existente.getId().equals(usuario.getId())) {
+        // Se o login já está em uso, a regra falha e nada chega ao DAO
+        if (loginEmUso) {
             throw new LoginDuplicadoException(usuario.getLogin());
         }
     }
