@@ -17,3 +17,6 @@ spring.jpa.properties.hibernate.format_sql=true
 spring.jpa.properties.hibernate.show_sql=true
 # validate: o Hibernate s\u00f3 confere se as tabelas batem; quem cria e altera tabela \u00e9 o Flyway
 spring.jpa.properties.hibernate.hbm2ddl.auto=validate
+# Spring Data: quem cria e altera tabelas é o Flyway (as migrations).
+# validate = o Hibernate só confere se as entidades batem com o banco e não mexe em nada
+spring.jpa.hibernate.ddl-auto=validate
