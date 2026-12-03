@@ -12,10 +12,13 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Repository;
 // Lombok: gera o construtor com todos os atributos final, sem escrevermos à mão
 import lombok.RequiredArgsConstructor;
+// Lombok: cria o atributo "log" (um Logger do SLF4J)
+import lombok.extern.slf4j.Slf4j;
 
 
 // Ponte entre o contrato que o Service conhece (UsuarioIDao) e o repositório do Spring Data.
 // Não tem regra nenhuma: só traduz cada chamada. O Service e o FakeDao continuam iguais.
+@Slf4j
 @Repository
 @RequiredArgsConstructor
 public class UsuarioRepositoryAdapter implements UsuarioIDao {
@@ -25,15 +28,27 @@ public class UsuarioRepositoryAdapter implements UsuarioIDao {
     private final UsuarioRepository repository;
 
     // O save do Spring Data grava se o id é null e atualiza se o objeto já tem id
-    @Override
+        @Override
     public Usuario save(Usuario usuario) {
-        return repository.save(usuario);
+        try {
+            return repository.save(usuario);
+        } catch (RuntimeException e) {
+            // Registra e relança: o comportamento não muda, a tela continua recebendo o erro.
+            // Só o TIPO da exceção vai para o log: a mensagem do banco pode trazer o CPF completo
+            log.error("Falha ao salvar usuário {}: {}", usuario.getLogin(), e.getClass().getSimpleName());
+            throw e;
+        }
     }
 
     // Não existe "update" no Spring Data: o mesmo save atualiza quando há id
-    @Override
+        @Override
     public Usuario update(Usuario usuario) {
-        return repository.save(usuario);
+        try {
+            return repository.save(usuario);
+        } catch (RuntimeException e) {
+            log.error("Falha ao atualizar usuário {}: {}", usuario.getLogin(), e.getClass().getSimpleName());
+            throw e;
+        }
     }
 
     @Override
