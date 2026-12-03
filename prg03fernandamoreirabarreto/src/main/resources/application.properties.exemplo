@@ -13,10 +13,22 @@ spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
 # ---- HIBERNATE ----
 spring.jpa.properties.hibernate.dialect=org.hibernate.dialect.MySQLDialect
-spring.jpa.properties.hibernate.format_sql=true
-spring.jpa.properties.hibernate.show_sql=true
+spring.jpa.properties.hibernate.format_sql=false
+spring.jpa.properties.hibernate.show_sql=false
 # validate: o Hibernate s\u00f3 confere se as tabelas batem; quem cria e altera tabela \u00e9 o Flyway
 spring.jpa.properties.hibernate.hbm2ddl.auto=validate
 # Spring Data: quem cria e altera tabelas é o Flyway (as migrations).
 # validate = o Hibernate só confere se as entidades batem com o banco e não mexe em nada
 spring.jpa.hibernate.ddl-auto=validate
+# ---- LOG ----
+# Nivel geral INFO; so as classes do projeto (br.com.ifba) ficam em DEBUG
+logging.level.root=INFO
+logging.level.br.com.ifba=DEBUG
+# Silencia o ruido das bibliotecas no console (so avisos e erros delas aparecem)
+logging.level.org.springframework=WARN
+logging.level.org.hibernate=WARN
+logging.level.com.zaxxer.hikari=WARN
+logging.level.org.flywaydb=WARN
+spring.main.banner-mode=off
+# Formato de cada linha: hora, nivel, classe e mensagem
+logging.pattern.console=%d{HH:mm:ss} %-5level %logger{0} : %msg%n

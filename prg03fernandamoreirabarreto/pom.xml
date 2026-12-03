@@ -78,6 +78,37 @@
             <version>3.2.0</version>
             <scope>test</scope>
         </dependency>
+                <!-- Lombok: escreve getters, setters, construtores, equals e log durante a compilação.
+             scope provided: só existe na hora de compilar, não vai para o .jar.
+             A versão é explícita porque este pom não usa o parent do Spring Boot (que fixaria uma). -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <version>1.18.46</version>
+            <scope>provided</scope>
+        </dependency>
     </dependencies>
+            <build>
+        <plugins>
+            <!-- Diz ao compilador onde está o processador do Lombok.
+                 O javac do JDK 26 não roda processadores de anotação sozinho;
+                 sem isto, os getters, setters e construtores do Lombok não são gerados. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <!-- Mesma versão que o Maven já vinha usando neste projeto -->
+                <version>3.15.0</version>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                            <version>1.18.46</version>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
        

@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 // Anotação que marca a classe como "superclasse mapeada": ela não vira tabela,
 // mas os atributos dela entram nas tabelas das classes filhas
 import jakarta.persistence.MappedSuperclass;
+// Lombok: gera o getId() em tempo de compilação, sem escrevermos o método
+import lombok.Getter;
 
 // Superclasse de todas as entidades do projeto: guarda só o que TODAS têm em comum, o id.
 // @MappedSuperclass diz à JPA: "esta classe não vira uma tabela, mas os atributos dela
@@ -18,19 +20,12 @@ import jakarta.persistence.MappedSuperclass;
 public abstract class PersistenceEntity {
 
     // Chave primária. O banco gera o valor sozinho (auto incremento do MySQL).
-    // continua IDENTITY, como já era na Usuario. Se trocáss para AUTO,
-    // o Hibernate passaria a exigir uma tabela de sequência que as migrations
-    // do Flyway não criaram, e o hbm2ddl.auto=validate recusaria subir a aplicação.
+    // Continua IDENTITY: com AUTO, o Hibernate exigiria uma tabela de sequência que as
+    // migrations do Flyway não criaram, e o hbm2ddl.auto=validate recusaria subir a aplicação.
+    // Só tem @Getter, sem setter: o id nasce no banco e ninguém deve alterá-lo por código.
+    // O Hibernate preenche o campo direto, sem precisar do setId
+    @Getter
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-
-    // Quem herda de PersistenceEntity ganha estes dois métodos de graça
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-}
+} 

@@ -8,20 +8,19 @@ import br.com.ifba.usuario.service.UsuarioIService;
 import java.util.List;
 // Anotação do Spring que registra esta classe no contêiner como a camada de CONTROLE
 import org.springframework.stereotype.Controller;
+// Lombok: gera o construtor com todos os atributos final, sem escrevermos à mão
+import lombok.RequiredArgsConstructor;
 
 // Controller de Usuario: recebe da tela e encaminha ao Service. É um mensageiro:
 // não valida nem altera nada, cada método tem uma linha.
 // Num app desktop ele só repassa; existe para espelhar a arquitetura web (Spring)
 @Controller
+@RequiredArgsConstructor
 public class UsuarioController implements UsuarioIController {
 
-    // O Service com quem o Controller conversa (tipo da INTERFACE)
+        // O Service com quem o Controller conversa (tipo da INTERFACE).
+    // Precisa ser final: o construtor gerado pelo Lombok recebe só os atributos final
     private final UsuarioIService service;
-
-    // Injeção de dependência: o Controller RECEBE o Service pelo construtor, não cria com new
-    public UsuarioController(UsuarioIService service) {
-        this.service = service;
-    }
 
     @Override
     public Usuario save(Usuario usuario) {

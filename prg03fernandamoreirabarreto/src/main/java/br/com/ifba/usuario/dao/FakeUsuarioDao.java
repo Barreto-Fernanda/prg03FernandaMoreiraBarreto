@@ -6,6 +6,10 @@ import br.com.ifba.usuario.entity.Usuario;
 import java.util.ArrayList;
 // Tipo da lista devolvida pelas buscas
 import java.util.List;
+// Superclasse que tem o campo id, cujo valor o fake precisa preencher
+import br.com.ifba.infrastructure.entity.PersistenceEntity;
+// Permite acessar o campo id mesmo ele sendo private, como o Hibernate faz
+import java.lang.reflect.Field;
 
 // DAO de mentira (dublê): cumpre o mesmo contrato do UsuarioIDao, mas guarda os
 // usuários numa List em memória. Sem conexão, sem transação, sem MySQL.
@@ -21,7 +25,7 @@ public class FakeUsuarioDao implements UsuarioIDao {
     @Override
     public Usuario save(Usuario usuario) {
         // O banco de verdade gera o id no INSERT; aqui o fake faz o mesmo
-        usuario.setId(proximoId++);
+        atribuirId(usuario, proximoId++);
         lista.add(usuario);
         return usuario;
     }
@@ -80,5 +84,16 @@ public class FakeUsuarioDao implements UsuarioIDao {
             }
         }
         return encontrados;
+    }
+        // Imita o banco, que preenche o id direto no campo (a entidade não tem setId).
+    // Usa reflexão: abre o campo private id da PersistenceEntity e grava o valor
+    private void atribuirId(Usuario usuario, Long id) {
+        try {
+            Field campo = PersistenceEntity.class.getDeclaredField("id");
+            campo.setAccessible(true);
+            campo.set(usuario, id);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Não foi possível atribuir o id no FakeUsuarioDao", e);
+        }
     }
 }

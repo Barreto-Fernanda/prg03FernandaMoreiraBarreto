@@ -12,41 +12,50 @@ import br.com.ifba.usuario.exception.LoginDuplicadoException;
 import br.com.ifba.usuario.validar.ValidadorUsuario;
 // Tipo da lista que findAll e findByNome devolvem
 import java.util.List;
+// Lombok: gera o construtor com todos os atributos final
+import lombok.RequiredArgsConstructor;
+// Lombok: cria o atributo "log" (um Logger do SLF4J) sem escrevermos a declaração
+import lombok.extern.slf4j.Slf4j;
 // Anotação do Spring que registra esta classe no contêiner como a camada de REGRAS DE NEGÓCIO
 import org.springframework.stereotype.Service;
 
 // Service de Usuario: é o "juiz do domínio". Decide se a operação pode acontecer
 // e só então entrega o usuário ao DAO. Se alguma regra falhar, ninguém chega ao banco.
+// Nos logs aparece SÓ o login: nunca a senha nem o CPF.
+@Slf4j
 @Service
+@RequiredArgsConstructor
 public class UsuarioService implements UsuarioIService {
 
     // O DAO com quem o Service conversa. É o tipo da INTERFACE: o Service não sabe
-    // se por trás está o MySQL ou um FakeDao de teste
+    // se por trás está o MySQL ou um FakeDao de teste.
+    // Precisa ser final: o @RequiredArgsConstructor só põe no construtor os atributos final
     private final UsuarioIDao dao;
-
-    // Injeção de dependência: o Service RECEBE o DAO pelo construtor, não cria com new.
-    // Quem monta tudo (o main) decide qual implementação entregar
-    public UsuarioService(UsuarioIDao dao) {
-        this.dao = dao;
-    }
 
     // Grava um usuário novo: primeiro julga, depois persiste
     @Override
     public Usuario save(Usuario usuario) {
+        log.info("Salvando usuário: {}", usuario.getLogin());
         validarRegras(usuario);
-        return dao.save(usuario);
+        Usuario salvo = dao.save(usuario);
+        log.info("Usuário cadastrado: {}", usuario.getLogin());
+        return salvo;
     }
 
     // Atualiza um usuário existente: as mesmas regras valem na edição
     @Override
     public Usuario update(Usuario usuario) {
+        log.info("Atualizando usuário: {}", usuario.getLogin());
         validarRegras(usuario);
-        return dao.update(usuario);
+        Usuario atualizado = dao.update(usuario);
+        log.info("Usuário atualizado: {}", usuario.getLogin());
+        return atualizado;
     }
 
     // Os métodos abaixo não têm regra de negócio: só repassam ao DAO
     @Override
     public void delete(Usuario usuario) {
+        log.info("Excluindo usuário: {}", usuario.getLogin());
         dao.delete(usuario);
     }
 
@@ -74,24 +83,26 @@ public class UsuarioService implements UsuarioIService {
     // uma exceção, e o código para ali: nada chega ao DAO.
     // Valem para qualquer tela (ou API) que use este Service
     private void validarRegras(Usuario usuario) {
-        // Regra 1: CPF precisa ser válido (11 números)
+        // Regra 1: CPF precisa ser válido (11 números). O CPF em si não vai para o log
         if (!ValidadorUsuario.cpfValido(usuario.getCpf())) {
+            log.warn("CPF inválido para o login: {}", usuario.getLogin());
             throw new NegocioException("CPF inválido. Use apenas 11 números.");
         }
 
-        // Regra 2: senha com no mínimo 6 caracteres
+        // Regra 2: senha com no mínimo 6 caracteres. A senha em si não vai para o log
         if (!ValidadorUsuario.senhaForte(usuario.getSenha())) {
+            log.warn("Senha muito curta para o login: {}", usuario.getLogin());
             throw new NegocioException("Senha muito curta. Use ao menos 6 caracteres.");
         }
 
         // Regra 3: o login não pode conter palavra proibida
         if (ValidadorUsuario.contemPalavraProibida(usuario.getLogin())) {
+            log.warn("Login com palavra proibida: {}", usuario.getLogin());
             throw new NegocioException("Login contém palavra não permitida.");
         }
 
-                // Regra 4: o login não pode pertencer a OUTRO usuário.
-        // ANTES: o Service buscava o usuário INTEIRO no banco só para testar se veio null.
-        // AGORA: faz a pergunta direta ("existe?"), e o banco responde só sim ou não,
+        // Regra 4: o login não pode pertencer a OUTRO usuário.
+        // Faz a pergunta direta ("existe?"), e o banco responde só sim ou não,
         // sem trazer nenhum dado do usuário.
         boolean loginEmUso;
         if (usuario.getId() == null) {
@@ -107,7 +118,11 @@ public class UsuarioService implements UsuarioIService {
 
         // Se o login já está em uso, a regra falha e nada chega ao DAO
         if (loginEmUso) {
+            log.warn("Login já em uso: {}", usuario.getLogin());
             throw new LoginDuplicadoException(usuario.getLogin());
         }
+
+        // Chegou até aqui: todas as regras passaram
+        log.debug("Regras de negócio aprovadas para o login: {}", usuario.getLogin());
     }
 }
