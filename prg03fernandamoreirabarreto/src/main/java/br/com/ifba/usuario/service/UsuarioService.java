@@ -14,21 +14,20 @@ import br.com.ifba.usuario.validar.ValidadorUsuario;
 import java.util.List;
 // Anotação do Spring que registra esta classe no contêiner como a camada de REGRAS DE NEGÓCIO
 import org.springframework.stereotype.Service;
+// Lombok: gera o construtor com todos os atributos final, sem escrevermos à mão
+import lombok.RequiredArgsConstructor;
 
 // Service de Usuario: é o "juiz do domínio". Decide se a operação pode acontecer
 // e só então entrega o usuário ao DAO. Se alguma regra falhar, ninguém chega ao banco.
 @Service
+@RequiredArgsConstructor
 public class UsuarioService implements UsuarioIService {
 
-    // O DAO com quem o Service conversa. É o tipo da INTERFACE: o Service não sabe
-    // se por trás está o MySQL ou um FakeDao de teste
+     // O DAO com quem o Service conversa. É o tipo da INTERFACE: o Service não sabe
+    // se por trás está o MySQL ou um FakeDao de teste.
+    // Precisa ser final: o @RequiredArgsConstructor só põe no construtor os atributos final.
+    // A injeção continua pelo construtor (gerado pelo Lombok): o Service recebe o DAO, não cria
     private final UsuarioIDao dao;
-
-    // Injeção de dependência: o Service RECEBE o DAO pelo construtor, não cria com new.
-    // Quem monta tudo (o main) decide qual implementação entregar
-    public UsuarioService(UsuarioIDao dao) {
-        this.dao = dao;
-    }
 
     // Grava um usuário novo: primeiro julga, depois persiste
     @Override

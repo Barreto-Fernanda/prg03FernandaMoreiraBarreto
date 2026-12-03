@@ -10,18 +10,19 @@ import java.util.List;
 import org.springframework.data.domain.Sort;
 // Registra esta classe no Spring (camada de acesso a dados)
 import org.springframework.stereotype.Repository;
+// Lombok: gera o construtor com todos os atributos final, sem escrevermos à mão
+import lombok.RequiredArgsConstructor;
+
 
 // Ponte entre o contrato que o Service conhece (UsuarioIDao) e o repositório do Spring Data.
 // Não tem regra nenhuma: só traduz cada chamada. O Service e o FakeDao continuam iguais.
 @Repository
+@RequiredArgsConstructor
 public class UsuarioRepositoryAdapter implements UsuarioIDao {
 
-    // O repositório que o Spring Data implementou (vem pronto, injetado pelo construtor)
+        // O repositório que o Spring Data implementou (vem pronto, injetado pelo construtor
+    // que o Lombok gera, porque o atributo é final)
     private final UsuarioRepository repository;
-
-    public UsuarioRepositoryAdapter(UsuarioRepository repository) {
-        this.repository = repository;
-    }
 
     // O save do Spring Data grava se o id é null e atualiza se o objeto já tem id
     @Override
