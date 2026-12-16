@@ -1,472 +1,117 @@
-# \## Estrutura do Projeto
+# Sistema de Rastreabilidade de Amostras Laboratoriais
 
-# 
+Sistema para computador que acompanha uma amostra de laboratório do recebimento até a liberação do laudo. Cada mudança de status fica registrada no histórico, com data, hora e o usuário que a fez.
 
-# ```
+- **Autora:** Fernanda Moreira Barreto
+- **Disciplina:** PRG03 – Programação Orientada a Objetos (Prof. Jonatas Bastos)
+- **Instituição:** IFBA – Campus Irecê
 
-# &#x20;C:.
+## O que o sistema faz
 
-# │   .gitattributes
+1. **Cadastra a amostra**, com tipo, paciente e exames. Ela começa como "Recebida".
+2. **Avança o status** na ordem: Recebida → Em Análise → Análise Concluída → Laudo Liberado.
+3. **Rejeita a amostra** em qualquer etapa antes da liberação do laudo.
+4. **Mostra o histórico** de mudanças da amostra.
+5. **Emite o laudo**, somente quando a análise está concluída.
 
-# │   .gitignore
+Os requisitos completos estão no [documento de requisitos](ATIVIDADES/ATIVIDADE%2001%20-%20DOCUMENTO%20REQUISITOS/documento-de-requisitos.pdf).
 
-# │   desktop.ini
+## Como rodar
 
-# │   LICENSE
+### Antes de começar
 
-# │   README.md
+- JDK 21 ou mais novo
+- Apache NetBeans
+- MySQL 8 instalado e ligado
+- Internet na primeira vez, para o Maven baixar as bibliotecas
 
-# │
+### Passo a passo
 
-# ├───ATIVIDADES
+1. No NetBeans, abra o projeto `prg03fernandamoreirabarreto` (**File → Open Project**).
+2. Na pasta `src/main/resources`, copie o arquivo `application.properties.exemplo` e dê à cópia o nome `application.properties`.
+3. Abra o `application.properties` e troque `SUA SENHA AQUI` pela senha do seu MySQL. Se o seu usuário não for `root`, troque também o `spring.datasource.username`.
+4. Clique com o botão direito no projeto e escolha **Clean and Build**.
+5. Clique com o botão direito no projeto e escolha **Run**. A tela de login vai abrir.
 
-# │   ├───ATIVIDADE 01 - DOCUMENTO REQUISITOS
+Não é preciso criar o banco: na primeira execução, o sistema cria o banco `prg03_projeto`, as tabelas, 3 pacientes e 5 exames.
 
-# │   │       documento-de-requisitos.pdf
+O arquivo `application.properties` tem a senha do banco e **não vai para o Git**.
 
-# │   │
+### Primeiro acesso
 
-# │   ├───ATIVIDADE 02 - LEARNGIT
+O banco começa sem usuários. Na tela de login, clique em **Cadastra-se** e preencha todos os campos:
 
-# │   │       print - learngit.png
+- o CPF deve ter 11 números, sem pontos nem traço;
+- a senha deve ter pelo menos 6 caracteres;
+- o login não pode conter `admin`, `teste`, `root` nem `senha123`.
 
-# │   │
+Depois, feche o cadastro e entre com o login e a senha criados.
 
-# │   ├───ATIVIDADE 03 - LEARNGIT
+### Rodar os testes
 
-# │   │       ATIVIDADE 03 - LEARNGIT.png
+Clique com o botão direito no projeto e escolha **Test**. Devem passar 72 testes. O MySQL precisa estar ligado. Os testes que usam o banco desfazem o que gravaram.
 
-# │   │
+### Se algo der errado
 
-# │   ├───ATIVIDADE 04 - PROJETO E TELA LOGIN
+| Mensagem | O que fazer |
+|---|---|
+| `application.properties nao encontrado` | Faça o passo 2. |
+| `Access denied for user` | Confira o usuário e a senha no `application.properties`. |
+| `Communications link failure` | O MySQL está desligado. Ligue o serviço e rode de novo. |
 
-# │   │       Tela Login.png
+## Tecnologias
 
-# │   │
+Java 21, Java Swing, Spring Boot 3.2, Spring Data JPA, Hibernate 6.4, MySQL 8, Flyway, Lombok, JUnit 5 e Maven.
 
-# │   ├───ATIVIDADE 05 - TELA CADASTRO
+## Estrutura do projeto
 
-# │   │       tela de cadastro com o JOptionPane.png
+```
+prg03FernandaMoreiraBarreto
+├── ATIVIDADES                      entregas da disciplina
+├── diagrama                        diagrama de classes (imagem e draw.io)
+└── prg03fernandamoreirabarreto     projeto Maven
+    └── src
+        ├── main
+        │   ├── java/br/com/ifba
+        │   │   ├── ProjetoApplication.java    início do sistema
+        │   │   ├── amostra                    amostra, exame, paciente, histórico e laudo
+        │   │   ├── usuario                    usuários do sistema
+        │   │   ├── login                      tela de login
+        │   │   ├── principal                  tela principal (menu)
+        │   │   └── infrastructure             id das entidades, exceções e configuração do banco
+        │   └── resources
+        │       ├── application.properties.exemplo
+        │       └── db/migration               criação das tabelas (V1 a V5)
+        └── test                               testes automatizados
+```
 
-# │   │
+Cada tela chama o **Controller**, que chama o **Service**, que usa o **Repository** para acessar o banco. As regras do ciclo de vida da amostra ficam no `AmostraService`.
 
-# │   ├───ATIVIDADE 06 - VALIDAÇÃO CADASTRO
+## Diagrama de classes
 
-# │   │       Palavra não permitida.png
+![Diagrama de classes](diagrama/diagrama-de-classes.drawio.png)
 
-# │   │
+As 8 relações entre entidades (a herança não entra na conta):
 
-# │   ├───ATIVIDADE 07 - CLASSE USUARIO
+| Nº | Relação | Tipo |
+|---|---|---|
+| 1 | Paciente e Amostra | 1—N |
+| 2 | Amostra e Exame | N—N |
+| 3 | Amostra e MovimentacaoAmostra | 1—N |
+| 4 | Amostra e Laudo | 1—1 |
+| 5 | Usuario e Amostra | 1—N |
+| 6 | Usuario e MovimentacaoAmostra | 1—N |
+| 7 | Usuario e Laudo | 1—N |
+| 8 | Laudo e Exame | N—N |
 
-# │   │       Tela\_Cadastro\_Funcionando.png
+## Decisões do projeto
 
-# │   │       Tela\_Login\_Funcionando.png
+### Sobrecarga: construtores de Usuario
 
-# │   │
+- `Usuario()`: cria um usuário "em branco", útil quando os dados vão ser preenchidos aos poucos (ex.: um formulário de cadastro passo a passo, ou testes que só precisam de alguns atributos).
+- `Usuario(nome, cpf, login, senha)`: cria o usuário já com os dados principais, útil quando todos esses valores já estão disponíveis de uma vez (ex.: dados capturados da Tela de Cadastro).
 
-# │   ├───ATIVIDADE 08 - DIAGRAMA USUARIO
+### Busca por login: List vs Map
 
-# │   │       classe usuario refatorada.png
-
-# │   │       Diagrama de Usuario.drawio.png
-
-# │   │
-
-# │   ├───ATIVIDADE 09 - INTERFACE
-
-# │   │       classe Usuario refatorada - autenticar.png
-
-# │   │       classe Usuario refatorada - implements.png
-
-# │   │       Diagrama da interface.jpg
-
-# │   │
-
-# │   ├───ATIVIDADE 10 - TESTES
-
-# │   │       Testes.png
-
-# │   │
-
-# │   ├───ATIVIDADE 11 - RELACIONAMENTO
-
-# │   ├───ATIVIDADE 12 - HERANÇA
-
-# │   │       Test results.png
-
-# │   │
-
-# │   └───ATIVIDADE 13 - POLIMORFISMO
-
-# │           All 22 tests passed.png
-
-# │
-
-# └───prg03fernandamoreirabarreto
-
-# &#x20;   │   pom.xml
-
-# &#x20;   │
-
-# &#x20;   ├───nbproject
-
-# &#x20;   │       project.properties
-
-# &#x20;   │
-
-# &#x20;   ├───src
-
-# &#x20;   │   ├───main
-
-# &#x20;   │   │   ├───java
-
-# &#x20;   │   │   │   ├───br
-
-# &#x20;   │   │   │   │   └───com
-
-# &#x20;   │   │   │   │       └───ifba
-
-# &#x20;   │   │   │   │           ├───amostra
-
-# &#x20;   │   │   │   │           │   ├───entity
-
-# &#x20;   │   │   │   │           │   │       Amostra.java
-
-# &#x20;   │   │   │   │           │   │       Exame.java
-
-# &#x20;   │   │   │   │           │   │       Paciente.java
-
-# &#x20;   │   │   │   │           │   │
-
-# &#x20;   │   │   │   │           │   └───enums
-
-# &#x20;   │   │   │   │           │           StatusAmostra.java
-
-# &#x20;   │   │   │   │           │
-
-# &#x20;   │   │   │   │           ├───login
-
-# &#x20;   │   │   │   │           │   └───view
-
-# &#x20;   │   │   │   │           │           TelaLogin.form
-
-# &#x20;   │   │   │   │           │           TelaLogin.java
-
-# &#x20;   │   │   │   │           │
-
-# &#x20;   │   │   │   │           └───usuario
-
-# &#x20;   │   │   │   │               ├───entity
-
-# &#x20;   │   │   │   │               │       Atendente.java
-
-# &#x20;   │   │   │   │               │       ResponsavelTecnico.java
-
-# &#x20;   │   │   │   │               │       TecnicoLaboratorio.java
-
-# &#x20;   │   │   │   │               │       Usuario.java
-
-# &#x20;   │   │   │   │               │
-
-# &#x20;   │   │   │   │               ├───imagens
-
-# &#x20;   │   │   │   │               │       Logo.png
-
-# &#x20;   │   │   │   │               │
-
-# &#x20;   │   │   │   │               ├───interfaces
-
-# &#x20;   │   │   │   │               │       Autenticavel.java
-
-# &#x20;   │   │   │   │               │
-
-# &#x20;   │   │   │   │               ├───util
-
-# &#x20;   │   │   │   │               │       ProcessadorUsuario.java
-
-# &#x20;   │   │   │   │               │
-
-# &#x20;   │   │   │   │               ├───validar
-
-# &#x20;   │   │   │   │               │       ValidadorUsuario.java
-
-# &#x20;   │   │   │   │               │
-
-# &#x20;   │   │   │   │               └───view
-
-# &#x20;   │   │   │   │                       TelaCadastroUsuario.form
-
-# &#x20;   │   │   │   │                       TelaCadastroUsuario.java
-
-# &#x20;   │   │   │   │
-
-# &#x20;   │   │   │   └───com
-
-# &#x20;   │   │   │       └───mycompany
-
-# &#x20;   │   │   │           └───prg03fernandamoreirabarreto
-
-# &#x20;   │   │   │                   Prg03fernandamoreirabarreto.java
-
-# &#x20;   │   │   │
-
-# &#x20;   │   │   └───resources
-
-# &#x20;   │   │       └───br
-
-# &#x20;   │   │           └───com
-
-# &#x20;   │   │               └───ifba
-
-# &#x20;   │   │                   └───login
-
-# &#x20;   │   │                       └───imagens
-
-# &#x20;   │   │                               Logo.png
-
-# &#x20;   │   │
-
-# &#x20;   │   └───test
-
-# &#x20;   │       └───java
-
-# &#x20;   │           └───br
-
-# &#x20;   │               └───com
-
-# &#x20;   │                   └───ifba
-
-# &#x20;   │                       ├───amostra
-
-# &#x20;   │                       │   └───entity
-
-# &#x20;   │                       │           AmostraTest.java
-
-# &#x20;   │                       │
-
-# &#x20;   │                       └───usuario
-
-# &#x20;   │                           ├───entity
-
-# &#x20;   │                           │       UsuarioHierarquiaTest.java
-
-# &#x20;   │                           │       UsuarioTest.java
-
-# &#x20;   │                           │
-
-# &#x20;   │                           ├───util
-
-# &#x20;   │                           │       ProcessadorUsuarioTest.java
-
-# &#x20;   │                           │
-
-# &#x20;   │                           └───validar
-
-# &#x20;   │                                   ValidadorUsuarioTest.java
-
-# &#x20;   │
-
-# &#x20;   └───target
-
-# &#x20;       ├───classes
-
-# &#x20;       │   ├───br
-
-# &#x20;       │   │   └───com
-
-# &#x20;       │   │       └───ifba
-
-# &#x20;       │   │           ├───amostra
-
-# &#x20;       │   │           │   ├───entity
-
-# &#x20;       │   │           │   │       Amostra.class
-
-# &#x20;       │   │           │   │       Exame.class
-
-# &#x20;       │   │           │   │       Paciente.class
-
-# &#x20;       │   │           │   │
-
-# &#x20;       │   │           │   └───enums
-
-# &#x20;       │   │           │           StatusAmostra.class
-
-# &#x20;       │   │           │
-
-# &#x20;       │   │           ├───login
-
-# &#x20;       │   │           │   ├───imagens
-
-# &#x20;       │   │           │   │       Logo.png
-
-# &#x20;       │   │           │   │
-
-# &#x20;       │   │           │   └───view
-
-# &#x20;       │   │           │           TelaLogin.class
-
-# &#x20;       │   │           │
-
-# &#x20;       │   │           └───usuario
-
-# &#x20;       │   │               ├───entity
-
-# &#x20;       │   │               │       Atendente.class
-
-# &#x20;       │   │               │       ResponsavelTecnico.class
-
-# &#x20;       │   │               │       TecnicoLaboratorio.class
-
-# &#x20;       │   │               │       Usuario.class
-
-# &#x20;       │   │               │
-
-# &#x20;       │   │               ├───interfaces
-
-# &#x20;       │   │               │       Autenticavel.class
-
-# &#x20;       │   │               │
-
-# &#x20;       │   │               ├───util
-
-# &#x20;       │   │               │       ProcessadorUsuario.class
-
-# &#x20;       │   │               │
-
-# &#x20;       │   │               ├───validar
-
-# &#x20;       │   │               │       ValidadorUsuario.class
-
-# &#x20;       │   │               │
-
-# &#x20;       │   │               └───view
-
-# &#x20;       │   │                       TelaCadastroUsuario.class
-
-# &#x20;       │   │
-
-# &#x20;       │   └───com
-
-# &#x20;       │       └───mycompany
-
-# &#x20;       │           └───prg03fernandamoreirabarreto
-
-# &#x20;       │                   Prg03fernandamoreirabarreto.class
-
-# &#x20;       │
-
-# &#x20;       ├───generated-sources
-
-# &#x20;       │   └───annotations
-
-# &#x20;       ├───generated-test-sources
-
-# &#x20;       │   └───test-annotations
-
-# &#x20;       ├───maven-status
-
-# &#x20;       │   └───maven-compiler-plugin
-
-# &#x20;       │       ├───compile
-
-# &#x20;       │       │   └───default-compile
-
-# &#x20;       │       │           createdFiles.lst
-
-# &#x20;       │       │           inputFiles.lst
-
-# &#x20;       │       │
-
-# &#x20;       │       └───testCompile
-
-# &#x20;       │           └───default-testCompile
-
-# &#x20;       │                   createdFiles.lst
-
-# &#x20;       │                   inputFiles.lst
-
-# &#x20;       │
-
-# &#x20;       ├───surefire-reports
-
-# &#x20;       │       br.com.ifba.amostra.entity.AmostraTest.txt
-
-# &#x20;       │       br.com.ifba.usuario.entity.UsuarioHierarquiaTest.txt
-
-# &#x20;       │       br.com.ifba.usuario.entity.UsuarioTest.txt
-
-# &#x20;       │       br.com.ifba.usuario.util.ProcessadorUsuarioTest.txt
-
-# &#x20;       │       br.com.ifba.usuario.validar.ValidadorUsuarioTest.txt
-
-# &#x20;       │       TEST-br.com.ifba.amostra.entity.AmostraTest.xml
-
-# &#x20;       │       TEST-br.com.ifba.usuario.entity.UsuarioHierarquiaTest.xml
-
-# &#x20;       │       TEST-br.com.ifba.usuario.entity.UsuarioTest.xml
-
-# &#x20;       │       TEST-br.com.ifba.usuario.util.ProcessadorUsuarioTest.xml
-
-# &#x20;       │       TEST-br.com.ifba.usuario.validar.ValidadorUsuarioTest.xml
-
-# &#x20;       │
-
-# &#x20;       └───test-classes
-
-# &#x20;           └───br
-
-# &#x20;               └───com
-
-# &#x20;                   └───ifba
-
-# &#x20;                       ├───amostra
-
-# &#x20;                       │   └───entity
-
-# &#x20;                       │           AmostraTest.class
-
-# &#x20;                       │
-
-# &#x20;                       └───usuario
-
-# &#x20;                           ├───entity
-
-# &#x20;                           │       UsuarioHierarquiaTest.class
-
-# &#x20;                           │       UsuarioTest.class
-
-# &#x20;                           │
-
-# &#x20;                           ├───util
-
-# &#x20;                           │       ProcessadorUsuarioTest.class
-
-# &#x20;                           │
-
-# &#x20;                           └───validar
-
-# &#x20;                                   ValidadorUsuarioTest.class
-
-# ```
-
-
-
-\## Sobrecarga: construtores de Usuario
-
-\- `Usuario()`: cria um usuário "em branco", útil quando os dados vão ser preenchidos aos poucos
-
-&#x20; (ex.: um formulário de cadastro passo a passo, ou testes que só precisam de alguns atributos).
-
-\- `Usuario(nome, cpf, login, senha)`: cria o usuário já com os dados principais, útil quando
-
-&#x20; todos esses valores já estão disponíveis de uma vez (ex.: dados capturados da Tela de Cadastro).
-
-
-
-\## Busca por login: List vs Map
-
-\- Com `List` (for): percorre os usuários um a um até achar; com 10 usuários são poucas comparações (imperceptível), mas com 10 mil pode chegar a 10 mil comparações por busca, e o tempo cresce junto com a lista.
-
-\- Com `Map` (HashMap): o login é a chave e o Java vai direto ao usuário, sem percorrer nada; o tempo é praticamente o mesmo com 10 ou com 10 mil usuários.
-
+- Com `List` (for): percorre os usuários um a um até achar; com 10 usuários são poucas comparações (imperceptível), mas com 10 mil pode chegar a 10 mil comparações por busca, e o tempo cresce junto com a lista.
+- Com `Map` (HashMap): o login é a chave e o Java vai direto ao usuário, sem percorrer nada; o tempo é praticamente o mesmo com 10 ou com 10 mil usuários.
