@@ -195,14 +195,10 @@ public class TelaListagemUsuario extends javax.swing.JFrame {
         //    (usamos o construtor que só recebe o Controller, sem usuário para editar)
         TelaCadastroUsuario tela = new TelaCadastroUsuario(controller);
 
-        // 2. Avisa que ela foi aberta pela listagem: o botão Cancelar só fecha a janela,
-        //    sem abrir a tela de login
-        tela.setVoltarParaLogin(false);
-
-        // 3. Fechar pelo X deve fechar só esta janela, sem encerrar o programa inteiro
+        // 2. Fechar pelo X deve fechar só esta janela, sem encerrar o programa inteiro
         tela.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
-        // 4. Quando a janela de cadastro fechar, recarrega a tabela do banco,
+        // 3. Quando a janela de cadastro fechar, recarrega a tabela do banco,
         //    para o usuário novo aparecer na listagem
         tela.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override

@@ -4,8 +4,6 @@ import br.com.ifba.usuario.validar.ValidadorUsuario;
 import br.com.ifba.usuario.entity.Usuario;
 // Contrato do Controller: a tela só conhece a interface, nunca o DAO nem o Service
 import br.com.ifba.usuario.controller.UsuarioIController;
-// Tela de login, reaberta pelo botão Cancelar
-import br.com.ifba.login.view.TelaLogin;
 // Exceção de regra de negócio lançada pelo Service (CPF inválido, senha curta, palavra proibida)
 import br.com.ifba.infrastructure.exception.NegocioException;
 import br.com.ifba.usuario.exception.LoginDuplicadoException;
@@ -37,22 +35,11 @@ import org.springframework.beans.factory.annotation.Autowired;
     // Fica null quando a tela é usada para cadastrar um usuário novo.
     private Usuario usuarioEmEdicao = null;
     
-        // Diz para onde o botão Cancelar deve voltar.
-    // true  = a tela foi aberta pelo login, então Cancelar volta para o login.
-    // false = a tela foi aberta pela listagem, então Cancelar só fecha esta janela.
-    private boolean voltarParaLogin = true;
-
-    // Permite que a listagem avise: "ao cancelar, basta fechar esta janela"
-    public void setVoltarParaLogin(boolean voltarParaLogin) {
-        this.voltarParaLogin = voltarParaLogin;
-    }
-
     // Construtor usado pelo botão Editar da tela de listagem:
     // recebe o repositório e o usuário escolhido, e abre a tela já preenchida
         public TelaCadastroUsuario(UsuarioIController controller, Usuario usuarioEmEdicao) {
         this.controller = controller;
         this.usuarioEmEdicao = usuarioEmEdicao;
-        this.voltarParaLogin = false; // aberta pela listagem: Cancelar só fecha a janela
         initComponents();   // desenha a tela
         preencherCampos();  // coloca os dados do usuário nos campos
         setTitle("Editar Usuário");               // muda o título da janela
@@ -345,13 +332,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 
         // dispose() em vez de setVisible(false): só esconder a janela a deixaria viva na memória,
 // acumulando uma tela nova a cada vez que o usuário cancela e abre de novo
+        // A tela que abriu o cadastro (login ou listagem) continua aberta atrás
         this.dispose();
-
-        // Só volta para a tela de login se a tela tiver sido aberta pelo login
-        if (voltarParaLogin) {
-            // Reabre o login entregando o mesmo Controller
-            new TelaLogin(controller).setVisible(true);
-        }
 
     }//GEN-LAST:event_btnCancelarActionPerformed
 

@@ -1,5 +1,13 @@
 package br.com.ifba.login.view;
+// Contrato do Controller de Amostra: repassado ao menu principal
+import br.com.ifba.amostra.controller.AmostraIController;
+// Menu aberto depois do login
+import br.com.ifba.principal.view.TelaPrincipal;
+// Usuário que está entrando no sistema
 import br.com.ifba.usuario.entity.Usuario;
+// Tela aberta pelo botão "Cadastra-se"
+import br.com.ifba.usuario.view.TelaCadastroUsuario;
+// Janela de aviso
 import javax.swing.JOptionPane;
 // Contrato do Controller: a tela só conhece a interface, nunca o DAO nem o Service
 import br.com.ifba.usuario.controller.UsuarioIController;
@@ -17,9 +25,13 @@ public class TelaLogin extends javax.swing.JFrame {
          // Controller recebido pelo construtor (a tela não cria nada, só recebe)
    private final UsuarioIController controller;
 
-    // Injeção de dependência: quem monta a tela (o main) entrega o Controller
-    public TelaLogin(UsuarioIController controller) {
+    // Não é usado aqui: só é repassado ao menu principal
+    private final AmostraIController amostraController;
+
+    // Injeção de dependência: quem monta a tela (o Spring) entrega os Controllers
+    public TelaLogin(UsuarioIController controller, AmostraIController amostraController) {
         this.controller = controller;
+        this.amostraController = amostraController;
         initComponents();
     }
 
@@ -123,32 +135,43 @@ public class TelaLogin extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEntrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEntrarActionPerformed
-     String loginDigitado = txtLogin.getText();
+        String loginDigitado = txtLogin.getText().trim();
         String senhaDigitada = new String(txtSenha.getPassword());
 
-        // Usuario "cadastrado" de teste, pra comparar (ainda não há persistência real)
-        Usuario usuarioCadastrado = new Usuario();
-        usuarioCadastrado.setLogin("barreto_fernanda");
-        usuarioCadastrado.setSenha("Fernanda123");
+        try {
+            // Busca no banco quem tem este login; vem null se não existir
+            Usuario usuario = controller.findByLogin(loginDigitado);
 
-        // chama o método da interface, através do objeto
-        boolean acessoLiberado = usuarioCadastrado.autenticar(loginDigitado, senhaDigitada);
-
-        if (acessoLiberado) {
-            JOptionPane.showMessageDialog(this, "Acesso liberado!",
-                    "Login", JOptionPane.INFORMATION_MESSAGE);
-
-            // Abre a listagem de usuários, entregando o mesmo Controller (a tela não cria nada)
-            new br.com.ifba.usuario.view.TelaListagemUsuario(controller).setVisible(true);
-
-            // Fecha a tela de login, que já cumpriu o papel dela
-            this.dispose();
-        } else {
-            JOptionPane.showMessageDialog(this, "Acesso negado. Login ou senha incorretos.",
-                    "Login", JOptionPane.ERROR_MESSAGE);
+            // A mensagem é a mesma para login ou senha errados:
+            // assim ninguém descobre quais logins existem
+            if (usuario == null || !usuario.autenticar(loginDigitado, senhaDigitada)) {
+                JOptionPane.showMessageDialog(this, "Acesso negado. Login ou senha incorretos.",
+                        "Login", JOptionPane.ERROR_MESSAGE);
+                return;
+            }
+            abrirMenu(usuario);
+        } catch (RuntimeException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível fazer o login: " + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
         }
-    
     }//GEN-LAST:event_btnEntrarActionPerformed
+
+    // Esconde o login e abre o menu. Quando o menu fechar (botão "Trocar de Usuário"),
+    // o login volta a aparecer com os campos vazios
+    private void abrirMenu(Usuario usuario) {
+        TelaPrincipal menu = new TelaPrincipal(amostraController, controller, usuario);
+        menu.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                txtLogin.setText("");
+                txtSenha.setText("");
+                setVisible(true);
+            }
+        });
+        menu.setVisible(true);
+        setVisible(false);
+    }
 
     private void txtLoginActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtLoginActionPerformed
         // TODO add your handling code here:
@@ -160,7 +183,10 @@ public class TelaLogin extends javax.swing.JFrame {
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
         // Repassa o Controller à tela de cadastro
-        new br.com.ifba.usuario.view.TelaCadastroUsuario(controller).setVisible(true);
+        TelaCadastroUsuario tela = new TelaCadastroUsuario(controller);
+        // O login continua aberto atrás: fechar o cadastro não encerra o programa
+        tela.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
+        tela.setVisible(true);
         
     }//GEN-LAST:event_btnCadastrarActionPerformed
 
