@@ -4,6 +4,8 @@ package br.com.ifba.principal.view;
 import br.com.ifba.amostra.controller.AmostraIController;
 // Tela aberta pelo botão "Cadastrar Amostra"
 import br.com.ifba.amostra.view.TelaCadastroAmostra;
+// Tela aberta pelo botão "Painel de Status"
+import br.com.ifba.amostra.view.TelaPainelStatus;
 // Contrato do Controller de Usuario: entregue à listagem de usuários
 import br.com.ifba.usuario.controller.UsuarioIController;
 // Quem fez login
@@ -67,7 +69,6 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
         btnPainelStatus.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         btnPainelStatus.setText("Painel de Status");
-        btnPainelStatus.setEnabled(false);
         btnPainelStatus.addActionListener(this::btnPainelStatusActionPerformed);
 
         btnUsuarios.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
@@ -122,7 +123,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnCadastrarAmostraActionPerformed
 
     private void btnPainelStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPainelStatusActionPerformed
-        // O Painel de Status será ligado aqui; até lá o botão fica desativado
+        new TelaPainelStatus(amostraController, usuarioLogado).setVisible(true);
     }//GEN-LAST:event_btnPainelStatusActionPerformed
 
     private void btnUsuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUsuariosActionPerformed
