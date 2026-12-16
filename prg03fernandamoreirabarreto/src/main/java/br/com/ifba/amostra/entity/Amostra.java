@@ -4,6 +4,8 @@ package br.com.ifba.amostra.entity;
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Superclasse que guarda o id (com @Id e @GeneratedValue) de todas as entidades
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
+// Usuário do sistema (atendente, técnico ou responsável técnico, conforme o cargo)
+import br.com.ifba.usuario.entity.Usuario;
 // Diz quais operações na amostra se repetem nos objetos ligados a ela
 import jakarta.persistence.CascadeType;
 // Configura a coluna do banco (obrigatória, tamanho)
@@ -69,6 +71,13 @@ public class Amostra extends PersistenceEntity {
     @JoinColumn(name = "paciente_id", nullable = false)
     private Paciente paciente;
 
+    // RELAÇÃO 5 (Usuario 1—N Amostra): o atendente que registrou a amostra.
+    // Sem @Setter: quem registrou não muda depois
+    @Getter
+    @ManyToOne
+    @JoinColumn(name = "atendente_id", updatable = false)
+    private Usuario atendente;
+
     // RELAÇÃO 2 (Amostra N—N Exame): uma amostra tem vários exames e o mesmo exame
     // aparece em várias amostras. Quem guarda os pares é a tabela amostra_exame:
     // joinColumns aponta para a amostra e inverseJoinColumns aponta para o exame.
@@ -100,19 +109,32 @@ public class Amostra extends PersistenceEntity {
     @OrderBy("dataHora ASC, id ASC")
     private List<MovimentacaoAmostra> movimentacoes = new ArrayList<>();
 
+    // Versão sem atendente, usada nos testes de domínio: chama o construtor completo
     public Amostra(String tipo, Paciente paciente) {
+        this(tipo, paciente, null);
+    }
+
+    // Construtor completo: é o que o sistema usa para cadastrar
+    public Amostra(String tipo, Paciente paciente, Usuario atendente) {
         this.tipo = tipo;
         this.paciente = paciente;
+        this.atendente = atendente;
         // CU01: a chegada da amostra é a primeira movimentação (não existe status anterior)
-        movimentacoes.add(new MovimentacaoAmostra(this, null, status));
+        movimentacoes.add(new MovimentacaoAmostra(this, null, status, atendente));
     }
 
     // RF07: muda o status e registra a movimentação no mesmo lugar,
     // assim é impossível mudar um sem registrar o outro.
     // Aqui não se confere se a mudança é permitida: essa regra fica no Service
-    public void alterarStatus(StatusAmostra novoStatus) {
-        movimentacoes.add(new MovimentacaoAmostra(this, status, novoStatus));
+    // usuario é quem fez a mudança (relação 6)
+    public void alterarStatus(StatusAmostra novoStatus, Usuario usuario) {
+        movimentacoes.add(new MovimentacaoAmostra(this, status, novoStatus, usuario));
         this.status = novoStatus;
+    }
+
+    // Versão sem usuário, usada nos testes de domínio: chama a versão completa
+    public void alterarStatus(StatusAmostra novoStatus) {
+        alterarStatus(novoStatus, null);
     }
 
     // Devolve o histórico só para leitura: tentar adicionar ou remover dá erro

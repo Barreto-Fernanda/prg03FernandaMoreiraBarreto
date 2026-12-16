@@ -4,6 +4,8 @@ package br.com.ifba.amostra.entity;
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Superclasse que guarda o id (com @Id e @GeneratedValue) de todas as entidades
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
+// Usuário do sistema (atendente, técnico ou responsável técnico, conforme o cargo)
+import br.com.ifba.usuario.entity.Usuario;
 // Configura a coluna do banco (obrigatória, tamanho, se pode ser alterada)
 import jakarta.persistence.Column;
 // Marca a classe como entidade: o Hibernate passa a tratá-la como uma tabela
@@ -68,13 +70,20 @@ public class MovimentacaoAmostra extends PersistenceEntity {
     @Column(name = "data_hora", nullable = false, updatable = false)
     private LocalDateTime dataHora;
 
+    // RELAÇÃO 6 (Usuario 1—N MovimentacaoAmostra): quem fez a mudança de status
+    @ManyToOne
+    @JoinColumn(name = "usuario_id", updatable = false)
+    private Usuario usuario;
+
     // Sem "public": só classes deste pacote criam movimentações, e na prática só a Amostra.
     // A data/hora é preenchida aqui, ninguém informa de fora.
     // O corte em microssegundos deixa o valor igual ao da coluna DATETIME(6)
-    MovimentacaoAmostra(Amostra amostra, StatusAmostra statusAnterior, StatusAmostra statusNovo) {
+    MovimentacaoAmostra(Amostra amostra, StatusAmostra statusAnterior,
+            StatusAmostra statusNovo, Usuario usuario) {
         this.amostra = amostra;
         this.statusAnterior = statusAnterior;
         this.statusNovo = statusNovo;
+        this.usuario = usuario;
         this.dataHora = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
     }
 }
