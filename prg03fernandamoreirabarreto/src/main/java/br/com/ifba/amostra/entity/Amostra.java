@@ -4,6 +4,8 @@ package br.com.ifba.amostra.entity;
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Superclasse que guarda o id (com @Id e @GeneratedValue) de todas as entidades
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
+// Diz quais operações na amostra se repetem nos objetos ligados a ela
+import jakarta.persistence.CascadeType;
 // Configura a coluna do banco (obrigatória, tamanho)
 import jakarta.persistence.Column;
 // Marca a classe como entidade: o Hibernate passa a tratá-la como uma tabela
@@ -20,9 +22,13 @@ import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 // Relação muitos-para-um: muitas amostras para um paciente
 import jakarta.persistence.ManyToOne;
+// Relação um-para-muitos: uma amostra para muitas movimentações
+import jakarta.persistence.OneToMany;
+// Define a ordem em que a lista vem do banco
+import jakarta.persistence.OrderBy;
 // Define o nome da tabela no banco
 import jakarta.persistence.Table;
-// Implementação de lista usada na cópia que o getExames() devolve
+// Implementação de lista usada no histórico e na cópia que o getExames() devolve
 import java.util.ArrayList;
 // Conjunto que não aceita repetidos e mantém a ordem em que os itens entraram
 import java.util.LinkedHashSet;
@@ -79,15 +85,39 @@ public class Amostra extends PersistenceEntity {
     // EnumType.STRING grava o nome ("RECEBIDA") e não a posição, que mudaria se o enum mudasse.
     // @JdbcTypeCode(VARCHAR): a coluna da V4 é VARCHAR; sem isto o Hibernate 6 pode esperar
     // o tipo ENUM do MySQL e o ddl-auto=validate recusaria subir a aplicação
-    @Getter @Setter
+    // Sem @Setter: o status só muda pelo alterarStatus(), que também registra o histórico
+    @Getter
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(nullable = false, length = 30)
     private StatusAmostra status = StatusAmostra.RECEBIDA;
 
+    // RELAÇÃO 3 (Amostra 1—N MovimentacaoAmostra): o histórico da amostra.
+    // mappedBy: quem guarda a chave estrangeira é o atributo "amostra" da MovimentacaoAmostra.
+    // cascade PERSIST: gravar a amostra grava junto as movimentações novas (e nunca apaga).
+    // Sem @Getter: o getMovimentacoes() é escrito à mão porque devolve uma lista só de leitura
+    @OneToMany(mappedBy = "amostra", cascade = CascadeType.PERSIST)
+    @OrderBy("dataHora ASC, id ASC")
+    private List<MovimentacaoAmostra> movimentacoes = new ArrayList<>();
+
     public Amostra(String tipo, Paciente paciente) {
         this.tipo = tipo;
         this.paciente = paciente;
+        // CU01: a chegada da amostra é a primeira movimentação (não existe status anterior)
+        movimentacoes.add(new MovimentacaoAmostra(this, null, status));
+    }
+
+    // RF07: muda o status e registra a movimentação no mesmo lugar,
+    // assim é impossível mudar um sem registrar o outro.
+    // Aqui não se confere se a mudança é permitida: essa regra fica no Service
+    public void alterarStatus(StatusAmostra novoStatus) {
+        movimentacoes.add(new MovimentacaoAmostra(this, status, novoStatus));
+        this.status = novoStatus;
+    }
+
+    // Devolve o histórico só para leitura: tentar adicionar ou remover dá erro
+    public List<MovimentacaoAmostra> getMovimentacoes() {
+        return List.copyOf(movimentacoes);
     }
 
     // Devolve uma cópia da lista: quem chama não consegue mexer na lista original
