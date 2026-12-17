@@ -32,6 +32,8 @@ import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 // Implementação de lista usada no histórico e na cópia que o getExames() devolve
 import java.util.ArrayList;
+// Tipo mais geral de coleção: aceita tanto List quanto Set
+import java.util.Collection;
 // Conjunto que não aceita repetidos e mantém a ordem em que os itens entraram
 import java.util.LinkedHashSet;
 // Tipo lista
@@ -150,5 +152,11 @@ public class Amostra extends PersistenceEntity {
     // Único jeito de colocar um exame na amostra; se ele já estiver nela, nada muda
     public void adicionarExame(Exame exame) {
         exames.add(exame);
+    }
+
+    // Troca os exames pedidos pelos novos (usado na edição da amostra)
+    public void trocarExames(Collection<Exame> novosExames) {
+        exames.clear();
+        exames.addAll(novosExames);
     }
 }

@@ -32,12 +32,26 @@ public class TelaCadastroAmostra extends javax.swing.JFrame {
     private List<Paciente> pacientes = new ArrayList<>();
     private List<Exame> exames = new ArrayList<>();
 
+    // Amostra que está sendo editada, ou null quando é um cadastro novo
+    private final Amostra amostraEmEdicao;
+
+    // Abre a tela para cadastrar uma amostra nova
     public TelaCadastroAmostra(AmostraIController controller, Usuario usuarioLogado) {
+        this(controller, usuarioLogado, null);
+    }
+
+    // Abre a tela para editar a amostra recebida (com null, é um cadastro novo)
+    public TelaCadastroAmostra(AmostraIController controller, Usuario usuarioLogado,
+            Amostra amostraEmEdicao) {
         this.controller = controller;
         this.usuarioLogado = usuarioLogado;
+        this.amostraEmEdicao = amostraEmEdicao;
         initComponents();
         carregarOpcoes();
         limparCampos();
+        if (amostraEmEdicao != null) {
+            preencherParaEdicao();
+        }
         setLocationRelativeTo(null); // abre no centro da tela
     }
 
@@ -64,6 +78,34 @@ public class TelaCadastroAmostra extends javax.swing.JFrame {
         cmbTipo.setSelectedItem("");
         cmbPaciente.setSelectedIndex(-1); // -1 = nenhum
         lstExames.clearSelection();
+    }
+
+    // Troca os textos da tela e mostra os dados atuais da amostra
+    private void preencherParaEdicao() {
+        setTitle("Editar Amostra");
+        lblTitulo.setText("Editar Amostra " + amostraEmEdicao.getId());
+        btnCadastrar.setText("Salvar");
+        cmbTipo.setSelectedItem(amostraEmEdicao.getTipo());
+
+        // Procura o paciente pelo id: a posição dele na lista é a mesma do combo
+        for (int posicao = 0; posicao < pacientes.size(); posicao++) {
+            if (pacientes.get(posicao).getId().equals(amostraEmEdicao.getPaciente().getId())) {
+                cmbPaciente.setSelectedIndex(posicao);
+            }
+        }
+        try {
+            // Deixa marcados os exames que já foram pedidos
+            List<Exame> pedidos = controller.listarExamesDaAmostra(amostraEmEdicao.getId());
+            for (int posicao = 0; posicao < exames.size(); posicao++) {
+                if (pedidos.contains(exames.get(posicao))) {
+                    lstExames.addSelectionInterval(posicao, posicao);
+                }
+            }
+        } catch (RuntimeException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível carregar os exames da amostra: " + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     // Paciente escolhido, ou null se nenhum foi (o Service avisa)
@@ -189,8 +231,17 @@ public class TelaCadastroAmostra extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
+        String tipo = cmbTipo.getEditor().getItem().toString();
         try {
-            Amostra amostra = controller.cadastrar(cmbTipo.getEditor().getItem().toString(),
+            if (amostraEmEdicao != null) {
+                controller.editar(amostraEmEdicao.getId(), tipo, pacienteEscolhido(),
+                        examesEscolhidos(), usuarioLogado);
+                JOptionPane.showMessageDialog(this, "Amostra alterada com sucesso!",
+                        "Edição", JOptionPane.INFORMATION_MESSAGE);
+                dispose(); // volta ao painel, que se atualiza sozinho
+                return;
+            }
+            Amostra amostra = controller.cadastrar(tipo,
                     pacienteEscolhido(), examesEscolhidos(), usuarioLogado);
             JOptionPane.showMessageDialog(this,
                     "Amostra " + amostra.getId() + " cadastrada com sucesso!\nStatus: "
@@ -204,7 +255,7 @@ public class TelaCadastroAmostra extends javax.swing.JFrame {
         } catch (RuntimeException e) {
             // Qualquer outra falha (banco fora do ar, por exemplo)
             JOptionPane.showMessageDialog(this,
-                    "Não foi possível cadastrar a amostra: " + e.getMessage(),
+                    "Não foi possível salvar a amostra: " + e.getMessage(),
                     "Erro", JOptionPane.ERROR_MESSAGE);
         }
     }//GEN-LAST:event_btnCadastrarActionPerformed

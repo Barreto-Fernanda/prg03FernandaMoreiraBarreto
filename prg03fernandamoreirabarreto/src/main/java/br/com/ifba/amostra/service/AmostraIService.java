@@ -28,6 +28,10 @@ public interface AmostraIService {
     // RF01, RF02 e RF03: cadastra a amostra com status "Recebida" e os exames pedidos
     Amostra cadastrar(String tipo, Paciente paciente, Collection<Exame> exames, Usuario atendente);
 
+    // Corrige os dados de uma amostra que ainda está "Recebida"
+    Amostra editar(Long amostraId, String tipo, Paciente paciente, Collection<Exame> exames,
+            Usuario usuario);
+
     // RF04: leva a amostra para o próximo status da sequência
     Amostra avancarStatus(Long amostraId, Usuario usuario);
 
