@@ -2,8 +2,16 @@ package br.com.ifba.principal.view;
 
 // Contrato do Controller de Amostra: entregue às telas de amostra
 import br.com.ifba.amostra.controller.AmostraIController;
+// Contrato do Controller de Exame: entregue ao cadastro de exames
+import br.com.ifba.amostra.controller.ExameIController;
+// Contrato do Controller de Paciente: entregue ao cadastro de pacientes
+import br.com.ifba.amostra.controller.PacienteIController;
 // Tela aberta pelo botão "Cadastrar Amostra"
 import br.com.ifba.amostra.view.TelaCadastroAmostra;
+// Tela aberta pelo botão "Exames"
+import br.com.ifba.amostra.view.TelaCadastroExame;
+// Tela aberta pelo botão "Pacientes"
+import br.com.ifba.amostra.view.TelaCadastroPaciente;
 // Tela aberta pelo botão "Painel de Status"
 import br.com.ifba.amostra.view.TelaPainelStatus;
 // Contrato do Controller de Usuario: entregue à listagem de usuários
@@ -20,14 +28,19 @@ public class TelaPrincipal extends javax.swing.JFrame {
 
     // Controllers recebidos pelo construtor (a tela não cria nada, só repassa)
     private final AmostraIController amostraController;
+    private final PacienteIController pacienteController;
+    private final ExameIController exameController;
     private final UsuarioIController usuarioController;
 
     // Usuário logado: vai junto em cada ação, para o histórico saber quem fez
     private final Usuario usuarioLogado;
 
     public TelaPrincipal(AmostraIController amostraController,
+            PacienteIController pacienteController, ExameIController exameController,
             UsuarioIController usuarioController, Usuario usuarioLogado) {
         this.amostraController = amostraController;
+        this.pacienteController = pacienteController;
+        this.exameController = exameController;
         this.usuarioController = usuarioController;
         this.usuarioLogado = usuarioLogado;
         initComponents();
@@ -49,6 +62,8 @@ public class TelaPrincipal extends javax.swing.JFrame {
         lblUsuario = new javax.swing.JLabel();
         btnCadastrarAmostra = new javax.swing.JButton();
         btnPainelStatus = new javax.swing.JButton();
+        btnPacientes = new javax.swing.JButton();
+        btnExames = new javax.swing.JButton();
         btnUsuarios = new javax.swing.JButton();
         btnTrocarUsuario = new javax.swing.JButton();
 
@@ -71,6 +86,14 @@ public class TelaPrincipal extends javax.swing.JFrame {
         btnPainelStatus.setText("Painel de Status");
         btnPainelStatus.addActionListener(this::btnPainelStatusActionPerformed);
 
+        btnPacientes.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        btnPacientes.setText("Pacientes");
+        btnPacientes.addActionListener(this::btnPacientesActionPerformed);
+
+        btnExames.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        btnExames.setText("Exames");
+        btnExames.addActionListener(this::btnExamesActionPerformed);
+
         btnUsuarios.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         btnUsuarios.setText("Usuários");
         btnUsuarios.addActionListener(this::btnUsuariosActionPerformed);
@@ -91,6 +114,8 @@ public class TelaPrincipal extends javax.swing.JFrame {
                     .addComponent(lblUsuario, javax.swing.GroupLayout.Alignment.CENTER, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnCadastrarAmostra, javax.swing.GroupLayout.Alignment.CENTER, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnPainelStatus, javax.swing.GroupLayout.Alignment.CENTER, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnPacientes, javax.swing.GroupLayout.Alignment.CENTER, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnExames, javax.swing.GroupLayout.Alignment.CENTER, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnUsuarios, javax.swing.GroupLayout.Alignment.CENTER, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnTrocarUsuario, javax.swing.GroupLayout.Alignment.CENTER, javax.swing.GroupLayout.PREFERRED_SIZE, 260, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(50, 50, 50))
@@ -109,6 +134,10 @@ public class TelaPrincipal extends javax.swing.JFrame {
                 .addGap(12, 12, 12)
                 .addComponent(btnPainelStatus, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(12, 12, 12)
+                .addComponent(btnPacientes, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
+                .addComponent(btnExames, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
                 .addComponent(btnUsuarios, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(12, 12, 12)
                 .addComponent(btnTrocarUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, 36, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -125,6 +154,14 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private void btnPainelStatusActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPainelStatusActionPerformed
         new TelaPainelStatus(amostraController, usuarioLogado).setVisible(true);
     }//GEN-LAST:event_btnPainelStatusActionPerformed
+
+    private void btnPacientesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnPacientesActionPerformed
+        new TelaCadastroPaciente(pacienteController).setVisible(true);
+    }//GEN-LAST:event_btnPacientesActionPerformed
+
+    private void btnExamesActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExamesActionPerformed
+        new TelaCadastroExame(exameController).setVisible(true);
+    }//GEN-LAST:event_btnExamesActionPerformed
 
     private void btnUsuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUsuariosActionPerformed
         TelaListagemUsuario tela = new TelaListagemUsuario(usuarioController);
@@ -148,6 +185,8 @@ public class TelaPrincipal extends javax.swing.JFrame {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCadastrarAmostra;
     private javax.swing.JButton btnPainelStatus;
+    private javax.swing.JButton btnPacientes;
+    private javax.swing.JButton btnExames;
     private javax.swing.JButton btnTrocarUsuario;
     private javax.swing.JButton btnUsuarios;
     private javax.swing.JLabel lblLogo;

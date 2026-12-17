@@ -32,6 +32,8 @@
                   <Component id="lblUsuario" alignment="2" min="-2" max="-2" attributes="0"/>
                   <Component id="btnCadastrarAmostra" alignment="2" min="-2" pref="260" max="-2" attributes="0"/>
                   <Component id="btnPainelStatus" alignment="2" min="-2" pref="260" max="-2" attributes="0"/>
+                  <Component id="btnPacientes" alignment="2" min="-2" pref="260" max="-2" attributes="0"/>
+                  <Component id="btnExames" alignment="2" min="-2" pref="260" max="-2" attributes="0"/>
                   <Component id="btnUsuarios" alignment="2" min="-2" pref="260" max="-2" attributes="0"/>
                   <Component id="btnTrocarUsuario" alignment="2" min="-2" pref="260" max="-2" attributes="0"/>
               </Group>
@@ -52,6 +54,10 @@
               <Component id="btnCadastrarAmostra" min="-2" pref="36" max="-2" attributes="0"/>
               <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
               <Component id="btnPainelStatus" min="-2" pref="36" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
+              <Component id="btnPacientes" min="-2" pref="36" max="-2" attributes="0"/>
+              <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
+              <Component id="btnExames" min="-2" pref="36" max="-2" attributes="0"/>
               <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
               <Component id="btnUsuarios" min="-2" pref="36" max="-2" attributes="0"/>
               <EmptySpace min="-2" pref="12" max="-2" attributes="0"/>
@@ -105,6 +111,28 @@
       </Properties>
       <Events>
         <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnPainelStatusActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="btnPacientes">
+      <Properties>
+        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+          <Font name="Arial" size="12" style="1"/>
+        </Property>
+        <Property name="text" type="java.lang.String" value="Pacientes"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnPacientesActionPerformed"/>
+      </Events>
+    </Component>
+    <Component class="javax.swing.JButton" name="btnExames">
+      <Properties>
+        <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+          <Font name="Arial" size="12" style="1"/>
+        </Property>
+        <Property name="text" type="java.lang.String" value="Exames"/>
+      </Properties>
+      <Events>
+        <EventHandler event="actionPerformed" listener="java.awt.event.ActionListener" parameters="java.awt.event.ActionEvent" handler="btnExamesActionPerformed"/>
       </Events>
     </Component>
     <Component class="javax.swing.JButton" name="btnUsuarios">

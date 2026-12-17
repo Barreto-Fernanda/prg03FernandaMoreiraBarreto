@@ -137,6 +137,7 @@ public class TelaPainelStatus extends javax.swing.JFrame {
         tblAmostras = new javax.swing.JTable();
         btnAvancar = new javax.swing.JButton();
         btnRejeitar = new javax.swing.JButton();
+        btnEditar = new javax.swing.JButton();
         btnHistorico = new javax.swing.JButton();
         btnEmitirLaudo = new javax.swing.JButton();
         btnFechar = new javax.swing.JButton();
@@ -186,6 +187,10 @@ public class TelaPainelStatus extends javax.swing.JFrame {
         btnRejeitar.setText("Rejeitar");
         btnRejeitar.addActionListener(this::btnRejeitarActionPerformed);
 
+        btnEditar.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        btnEditar.setText("Editar");
+        btnEditar.addActionListener(this::btnEditarActionPerformed);
+
         btnHistorico.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         btnHistorico.setText("Ver Histórico");
         btnHistorico.addActionListener(this::btnHistoricoActionPerformed);
@@ -214,11 +219,13 @@ public class TelaPainelStatus extends javax.swing.JFrame {
                         .addComponent(btnAtualizar, javax.swing.GroupLayout.PREFERRED_SIZE, 110, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(20, 20, 20)
                         .addComponent(lblTotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 740, Short.MAX_VALUE)
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 840, Short.MAX_VALUE)
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(btnAvancar, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(12, 12, 12)
                         .addComponent(btnRejeitar, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(12, 12, 12)
+                        .addComponent(btnEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 120, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(12, 12, 12)
                         .addComponent(btnHistorico, javax.swing.GroupLayout.PREFERRED_SIZE, 140, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(12, 12, 12)
@@ -244,6 +251,7 @@ public class TelaPainelStatus extends javax.swing.JFrame {
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnAvancar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnRejeitar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(btnEditar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnHistorico, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnEmitirLaudo, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnFechar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -281,6 +289,32 @@ public class TelaPainelStatus extends javax.swing.JFrame {
             executar(amostra, () -> controller.rejeitar(amostra.getId(), usuarioLogado));
         }
     }//GEN-LAST:event_btnRejeitarActionPerformed
+
+    private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
+        Amostra amostra = amostraSelecionada();
+        if (amostra == null) {
+            return;
+        }
+        // Aviso de CONVENIÊNCIA: evita preencher uma edição que seria recusada.
+        // Quem garante a regra é o Service
+        if (amostra.getStatus() != StatusAmostra.RECEBIDA) {
+            JOptionPane.showMessageDialog(this,
+                    "Só é possível editar uma amostra \"Recebida\". Status atual: "
+                    + amostra.getStatus().getDescricao() + ".",
+                    "Atenção", JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        // A mesma tela do cadastro, aberta já com os dados desta amostra
+        TelaCadastroAmostra tela = new TelaCadastroAmostra(controller, usuarioLogado, amostra);
+        // Quando a tela fechar, atualiza a tabela com os dados novos
+        tela.addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowClosed(java.awt.event.WindowEvent e) {
+                recarregarMantendo(amostra.getId());
+            }
+        });
+        tela.setVisible(true);
+    }//GEN-LAST:event_btnEditarActionPerformed
 
     private void btnHistoricoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnHistoricoActionPerformed
         Amostra amostra = amostraSelecionada();
@@ -338,6 +372,7 @@ public class TelaPainelStatus extends javax.swing.JFrame {
     private javax.swing.JButton btnFechar;
     private javax.swing.JButton btnHistorico;
     private javax.swing.JButton btnRejeitar;
+    private javax.swing.JButton btnEditar;
     private javax.swing.JComboBox<String> cmbFiltro;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JLabel lblFiltro;

@@ -1,6 +1,10 @@
 package br.com.ifba.login.view;
 // Contrato do Controller de Amostra: repassado ao menu principal
 import br.com.ifba.amostra.controller.AmostraIController;
+// Contrato do Controller de Exame: repassado ao menu principal
+import br.com.ifba.amostra.controller.ExameIController;
+// Contrato do Controller de Paciente: repassado ao menu principal
+import br.com.ifba.amostra.controller.PacienteIController;
 // Menu aberto depois do login
 import br.com.ifba.principal.view.TelaPrincipal;
 // Usuário que está entrando no sistema
@@ -25,13 +29,18 @@ public class TelaLogin extends javax.swing.JFrame {
          // Controller recebido pelo construtor (a tela não cria nada, só recebe)
    private final UsuarioIController controller;
 
-    // Não é usado aqui: só é repassado ao menu principal
+    // Não são usados aqui: só são repassados ao menu principal
     private final AmostraIController amostraController;
+    private final PacienteIController pacienteController;
+    private final ExameIController exameController;
 
     // Injeção de dependência: quem monta a tela (o Spring) entrega os Controllers
-    public TelaLogin(UsuarioIController controller, AmostraIController amostraController) {
+    public TelaLogin(UsuarioIController controller, AmostraIController amostraController,
+            PacienteIController pacienteController, ExameIController exameController) {
         this.controller = controller;
         this.amostraController = amostraController;
+        this.pacienteController = pacienteController;
+        this.exameController = exameController;
         initComponents();
     }
 
@@ -160,7 +169,8 @@ public class TelaLogin extends javax.swing.JFrame {
     // Esconde o login e abre o menu. Quando o menu fechar (botão "Trocar de Usuário"),
     // o login volta a aparecer com os campos vazios
     private void abrirMenu(Usuario usuario) {
-        TelaPrincipal menu = new TelaPrincipal(amostraController, controller, usuario);
+        TelaPrincipal menu = new TelaPrincipal(amostraController, pacienteController,
+                exameController, controller, usuario);
         menu.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosed(java.awt.event.WindowEvent e) {

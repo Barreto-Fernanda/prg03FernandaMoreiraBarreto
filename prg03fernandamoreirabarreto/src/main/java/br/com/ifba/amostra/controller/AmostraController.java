@@ -42,6 +42,12 @@ public class AmostraController implements AmostraIController {
     }
 
     @Override
+    public Amostra editar(Long amostraId, String tipo, Paciente paciente,
+            Collection<Exame> exames, Usuario usuario) {
+        return service.editar(amostraId, tipo, paciente, exames, usuario);
+    }
+
+    @Override
     public Amostra avancarStatus(Long amostraId, Usuario usuario) {
         return service.avancarStatus(amostraId, usuario);
     }

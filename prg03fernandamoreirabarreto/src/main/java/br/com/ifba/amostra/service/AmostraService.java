@@ -71,13 +71,7 @@ public class AmostraService implements AmostraIService {
     public Amostra cadastrar(String tipo, Paciente paciente, Collection<Exame> exames,
             Usuario atendente) {
         exigirUsuario(atendente);
-        exigirTexto(tipo, TAMANHO_TIPO, "o tipo da amostra");
-        if (paciente == null) {
-            throw new NegocioException("Selecione o paciente.");
-        }
-        if (exames == null || exames.isEmpty()) {
-            throw new NegocioException("Selecione pelo menos um exame.");
-        }
+        exigirDadosDaAmostra(tipo, paciente, exames);
 
         // O status "Recebida" e a primeira movimentação são criados pela própria Amostra
         Amostra amostra = new Amostra(tipo.trim(), paciente, atendente);
@@ -85,6 +79,28 @@ public class AmostraService implements AmostraIService {
         Amostra salva = amostraRepository.save(amostra);
         log.info("Amostra {} cadastrada", salva.getId());
         return salva;
+    }
+
+    // Só dá para corrigir enquanto a amostra está "Recebida": depois que a análise começa,
+    // mudar o paciente ou os exames quebraria a rastreabilidade
+    @Override
+    @Transactional
+    public Amostra editar(Long amostraId, String tipo, Paciente paciente,
+            Collection<Exame> exames, Usuario usuario) {
+        exigirUsuario(usuario);
+        Amostra amostra = buscarAmostra(amostraId);
+        if (amostra.getStatus() != StatusAmostra.RECEBIDA) {
+            throw new NegocioException("Só é possível editar uma amostra \"Recebida\". "
+                    + "Status atual: " + amostra.getStatus().getDescricao() + ".");
+        }
+        exigirDadosDaAmostra(tipo, paciente, exames);
+
+        // Não precisa de save: dentro da transação o Hibernate grava as mudanças sozinho
+        amostra.setTipo(tipo.trim());
+        amostra.setPaciente(paciente);
+        amostra.trocarExames(exames);
+        log.info("Amostra {} editada pelo usuário {}", amostraId, usuario.getId());
+        return amostra;
     }
 
     // RF04
@@ -230,6 +246,17 @@ public class AmostraService implements AmostraIService {
         StatusAmostra anterior = amostra.getStatus();
         amostra.alterarStatus(novoStatus, usuario);
         log.info("Amostra {}: {} para {}", amostra.getId(), anterior, novoStatus);
+    }
+
+    // As mesmas exigências valem para cadastrar e para editar
+    private void exigirDadosDaAmostra(String tipo, Paciente paciente, Collection<Exame> exames) {
+        exigirTexto(tipo, TAMANHO_TIPO, "o tipo da amostra");
+        if (paciente == null) {
+            throw new NegocioException("Selecione o paciente.");
+        }
+        if (exames == null || exames.isEmpty()) {
+            throw new NegocioException("Selecione pelo menos um exame.");
+        }
     }
 
     // Toda ação precisa de um usuário já gravado no banco (quem fez login)
