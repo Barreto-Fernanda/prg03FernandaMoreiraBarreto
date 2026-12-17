@@ -20,4 +20,10 @@ public interface AmostraRepository extends JpaRepository<Amostra, Long> {
 
     // RF10: amostras que estão em um status, da mais antiga para a mais nova
     List<Amostra> findByStatusOrderByIdAsc(StatusAmostra status);
+
+    // O paciente tem alguma amostra? Se tiver, não pode ser removido
+    boolean existsByPacienteId(Long pacienteId);
+
+    // O exame foi pedido em alguma amostra? Se foi, não pode ser removido
+    boolean existsByExamesId(Long exameId);
 }
