@@ -18,4 +18,7 @@ public interface LaudoRepository extends JpaRepository<Laudo, Long> {
     // erro ao ler os dois, porque a conexão com o banco já estaria fechada
     @EntityGraph(attributePaths = {"exames", "responsavel"})
     Optional<Laudo> findByAmostraId(Long amostraId);
+
+    // O exame aparece em algum laudo? Se aparecer, o nome dele não pode mudar
+    boolean existsByExamesId(Long exameId);
 }
