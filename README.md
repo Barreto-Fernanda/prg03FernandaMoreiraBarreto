@@ -13,6 +13,7 @@ Sistema para computador que acompanha uma amostra de laboratório do recebimento
 3. **Rejeita a amostra** em qualquer etapa antes da liberação do laudo.
 4. **Mostra o histórico** de mudanças da amostra.
 5. **Emite o laudo**, somente quando a análise está concluída.
+6. **Mantém os cadastros** de pacientes, exames e usuários.
 
 Os requisitos completos estão no [documento de requisitos](ATIVIDADES/ATIVIDADE%2001%20-%20DOCUMENTO%20REQUISITOS/documento-de-requisitos.pdf).
 
@@ -49,7 +50,7 @@ Depois, feche o cadastro e entre com o login e a senha criados.
 
 ### Rodar os testes
 
-Clique com o botão direito no projeto e escolha **Test**. Devem passar 72 testes. O MySQL precisa estar ligado. Os testes que usam o banco desfazem o que gravaram.
+Clique com o botão direito no projeto e escolha **Test**. Devem passar 86 testes. O MySQL precisa estar ligado. Os testes que usam o banco desfazem o que gravaram.
 
 ### Se algo der errado
 
@@ -85,7 +86,20 @@ prg03FernandaMoreiraBarreto
         └── test                               testes automatizados
 ```
 
-Cada tela chama o **Controller**, que chama o **Service**, que usa o **Repository** para acessar o banco. As regras do ciclo de vida da amostra ficam no `AmostraService`.
+Cada tela chama o **Controller**, que chama o **Service**, que usa o **Repository** para acessar o banco. As regras do ciclo de vida da amostra ficam no `AmostraService`; as dos cadastros, no `PacienteService` e no `ExameService`.
+
+## O que dá para cadastrar, editar e remover
+
+| | Cadastrar | Listar | Editar | Remover |
+|---|---|---|---|---|
+| Usuário | Sim | Sim | Sim | Sim |
+| Paciente | Sim | Sim | Sim | Sim, se não tiver amostra |
+| Exame | Sim | Sim | Sim, se não estiver em um laudo | Sim, se não foi pedido em uma amostra |
+| Amostra | Sim | Sim | Sim, enquanto está "Recebida" | Não: a amostra é rejeitada |
+| Laudo | Sim | Sim, pela amostra | Não | Não |
+| Histórico | Automático | Sim | Não | Não |
+
+Amostra, laudo e histórico não são apagados porque o sistema é de rastreabilidade: tudo o que aconteceu com a amostra precisa continuar registrado.
 
 ## Diagrama de classes
 
