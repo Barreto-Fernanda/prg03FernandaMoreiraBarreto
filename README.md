@@ -44,13 +44,14 @@ O banco começa sem usuários. Na tela de login, clique em **Cadastra-se** e pre
 
 - o CPF deve ter 11 números, sem pontos nem traço;
 - a senha deve ter pelo menos 6 caracteres;
-- o login não pode conter `admin`, `teste`, `root` nem `senha123`.
+- o login não pode conter `admin`, `teste`, `root` nem `senha123`;
+- escolha o perfil: Atendente, Técnico de Laboratório ou Responsável Técnico.
 
 Depois, feche o cadastro e entre com o login e a senha criados.
 
 ### Rodar os testes
 
-Clique com o botão direito no projeto e escolha **Test**. Devem passar 86 testes. O MySQL precisa estar ligado. Os testes que usam o banco desfazem o que gravaram.
+Clique com o botão direito no projeto e escolha **Test**. Devem passar 89 testes. O MySQL precisa estar ligado. Os testes que usam o banco desfazem o que gravaram.
 
 ### Se algo der errado
 
@@ -80,13 +81,14 @@ prg03FernandaMoreiraBarreto
         │   │   ├── exame                      exames
         │   │   ├── laudo                      laudo
         │   │   ├── usuario                    usuários do sistema
+        │   │   ├── perfil                     perfis do usuário
         │   │   ├── login                      tela de login
         │   │   ├── principal                  tela principal (menu)
         │   │   └── infrastructure             id das entidades, exceções e configuração do banco
         │   └── resources
         │       ├── application.properties.exemplo
         │       ├── imagens                    logo das telas
-        │       └── db/migration               criação das tabelas (V1 a V5)
+        │       └── db/migration               criação das tabelas (V1 a V6)
         └── test                               testes automatizados, nos mesmos pacotes do código
 ```
 
@@ -111,7 +113,7 @@ Amostra, laudo e histórico não são apagados porque o sistema é de rastreabil
 
 ![Diagrama de classes](diagrama/diagrama-de-classes.drawio.png)
 
-As 8 relações entre entidades (a herança não entra na conta):
+As 9 relações entre entidades (a herança não entra na conta):
 
 | Nº | Relação | Tipo |
 |---|---|---|
@@ -123,6 +125,9 @@ As 8 relações entre entidades (a herança não entra na conta):
 | 6 | Usuario e MovimentacaoAmostra | 1—N |
 | 7 | Usuario e Laudo | 1—N |
 | 8 | Laudo e Exame | N—N |
+| 9 | Perfil e Usuario | 1—N |
+
+Cada usuário tem um **perfil**, gravado na tabela `perfil` (migration V6). As classes `Atendente`, `TecnicoLaboratorio` e `ResponsavelTecnico` são da atividade de herança e polimorfismo: elas mostram o `descricaoFuncao()`, mas não são gravadas no banco.
 
 ## Decisões do projeto
 

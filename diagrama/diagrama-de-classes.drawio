@@ -107,7 +107,7 @@
      <mxGeometry x="0" y="134" width="300" height="26" as="geometry"/>
     </mxCell>
     <mxCell id="usuario" value="Usuario" style="swimlane;html=1;fontStyle=0;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fontSize=14;" vertex="1" parent="1">
-     <mxGeometry x="920" y="620" width="250" height="324" as="geometry"/>
+     <mxGeometry x="920" y="620" width="250" height="350" as="geometry"/>
     </mxCell>
     <mxCell id="usuario_a0" value="- nome: String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=13;" vertex="1" parent="usuario">
      <mxGeometry x="0" y="30" width="250" height="26" as="geometry"/>
@@ -136,14 +136,23 @@
     <mxCell id="usuario_a8" value="- cargo: String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=13;" vertex="1" parent="usuario">
      <mxGeometry x="0" y="238" width="250" height="26" as="geometry"/>
     </mxCell>
+    <mxCell id="usuario_a9" value="- perfil: Perfil" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=13;" vertex="1" parent="usuario">
+     <mxGeometry x="0" y="264" width="250" height="26" as="geometry"/>
+    </mxCell>
     <mxCell id="usuario_l" value="" style="line;strokeWidth=1;fillColor=none;rotatable=0;points=[];portConstraint=eastwest;" vertex="1" parent="usuario">
-     <mxGeometry x="0" y="264" width="250" height="8" as="geometry"/>
+     <mxGeometry x="0" y="290" width="250" height="8" as="geometry"/>
     </mxCell>
     <mxCell id="usuario_m0" value="+ autenticar(login, senha): boolean" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=13;" vertex="1" parent="usuario">
-     <mxGeometry x="0" y="272" width="250" height="26" as="geometry"/>
+     <mxGeometry x="0" y="298" width="250" height="26" as="geometry"/>
     </mxCell>
     <mxCell id="usuario_m1" value="+ descricaoFuncao(): String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=13;" vertex="1" parent="usuario">
-     <mxGeometry x="0" y="298" width="250" height="26" as="geometry"/>
+     <mxGeometry x="0" y="324" width="250" height="26" as="geometry"/>
+    </mxCell>
+    <mxCell id="perfil" value="Perfil" style="swimlane;html=1;fontStyle=0;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fontSize=14;" vertex="1" parent="1">
+     <mxGeometry x="1290" y="690" width="200" height="56" as="geometry"/>
+    </mxCell>
+    <mxCell id="perfil_a0" value="- nome: String" style="text;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontSize=13;" vertex="1" parent="perfil">
+     <mxGeometry x="0" y="30" width="200" height="26" as="geometry"/>
     </mxCell>
     <mxCell id="p0" value="Atendente" style="swimlane;html=1;fontStyle=0;align=center;verticalAlign=middle;childLayout=stackLayout;horizontal=1;startSize=30;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=0;marginBottom=0;fontSize=14;" vertex="1" parent="1">
      <mxGeometry x="700" y="1050" width="200" height="56" as="geometry"/>
@@ -241,7 +250,7 @@
       <mxPoint x="14" y="0" as="offset"/>
      </mxGeometry>
     </mxCell>
-    <mxCell id="r7" value="" style="html=1;rounded=0;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.3086;entryDx=0;entryDy=0;endArrow=none;" edge="1" parent="1" source="laudo" target="usuario">
+    <mxCell id="r7" value="" style="html=1;rounded=0;exitX=1.0000;exitY=0.5000;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.2857;entryDx=0;entryDy=0;endArrow=none;" edge="1" parent="1" source="laudo" target="usuario">
      <mxGeometry relative="1" as="geometry"/>
     </mxCell>
     <mxCell id="r7_0" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=14;labelBackgroundColor=none;" vertex="1" parent="r7">
@@ -263,6 +272,19 @@
      </mxGeometry>
     </mxCell>
     <mxCell id="r8_1" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=14;labelBackgroundColor=none;" vertex="1" parent="r8">
+     <mxGeometry x="0.8" relative="1" as="geometry">
+      <mxPoint x="0" y="-14" as="offset"/>
+     </mxGeometry>
+    </mxCell>
+    <mxCell id="r9" value="" style="html=1;rounded=0;exitX=1.0000;exitY=0.2857;exitDx=0;exitDy=0;entryX=0.0000;entryY=0.5357;entryDx=0;entryDy=0;endArrow=none;" edge="1" parent="1" source="usuario" target="perfil">
+     <mxGeometry relative="1" as="geometry"/>
+    </mxCell>
+    <mxCell id="r9_0" value="N" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=14;labelBackgroundColor=none;" vertex="1" parent="r9">
+     <mxGeometry x="-0.8" relative="1" as="geometry">
+      <mxPoint x="0" y="-14" as="offset"/>
+     </mxGeometry>
+    </mxCell>
+    <mxCell id="r9_1" value="1" style="edgeLabel;html=1;align=center;verticalAlign=middle;resizable=0;points=[];fontSize=14;labelBackgroundColor=none;" vertex="1" parent="r9">
      <mxGeometry x="0.8" relative="1" as="geometry">
       <mxPoint x="0" y="-14" as="offset"/>
      </mxGeometry>
