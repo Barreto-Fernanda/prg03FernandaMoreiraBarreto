@@ -1,4 +1,6 @@
-package br.com.ifba.usuario.util;
+package br.com.ifba.usuario.funcao;
+
+// Tipo GERAL recebido pelo método: qualquer filha de Usuario serve
 import br.com.ifba.usuario.entity.Usuario;
 
 public class ProcessadorUsuario {

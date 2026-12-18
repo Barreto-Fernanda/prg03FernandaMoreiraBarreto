@@ -1,4 +1,7 @@
-package br.com.ifba.usuario.entity;
+package br.com.ifba.usuario.funcao;
+
+// Classe-mãe: este tipo de usuário herda tudo dela
+import br.com.ifba.usuario.entity.Usuario;
 
 // É um Usuario especializado: responsável pelo cadastro de amostras e pacientes
 public class Atendente extends Usuario {

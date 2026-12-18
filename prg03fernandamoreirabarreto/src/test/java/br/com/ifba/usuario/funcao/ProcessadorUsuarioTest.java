@@ -1,9 +1,7 @@
-package br.com.ifba.usuario.util;
+package br.com.ifba.usuario.funcao;
 
-// Importa as 3 classes-filhas concretas, que serão usadas para criar os objetos de teste
-import br.com.ifba.usuario.entity.Atendente;
-import br.com.ifba.usuario.entity.TecnicoLaboratorio;
-import br.com.ifba.usuario.entity.ResponsavelTecnico;
+// As 3 classes-filhas concretas (Atendente, TecnicoLaboratorio e ResponsavelTecnico)
+// estão neste mesmo pacote (funcao), então não precisam de import
 // Importa o tipo GERAL, usado para declarar as variáveis (é o que prova o polimorfismo)
 import br.com.ifba.usuario.entity.Usuario;
 // Importa a anotação @Test e os métodos de asserção (assertEquals, etc.) do JUnit

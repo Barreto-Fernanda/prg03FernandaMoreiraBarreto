@@ -1,6 +1,8 @@
-package br.com.ifba.usuario.entity;
+package br.com.ifba.usuario.funcao;
 
+// @Test marca cada método como um teste que o JUnit executa
 import org.junit.jupiter.api.Test;
+// Métodos de verificação do JUnit (assertTrue, assertEquals...)
 import static org.junit.jupiter.api.Assertions.*;
 
 public class UsuarioHierarquiaTest {

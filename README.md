@@ -92,7 +92,7 @@ prg03FernandaMoreiraBarreto
         └── test                               testes automatizados, nos mesmos pacotes do código
 ```
 
-Os pacotes seguem o padrão `br.com.ifba.[funcionalidade].[camada]`. Por exemplo, `br.com.ifba.paciente.service` guarda o Service de Paciente. As camadas são `entity`, `repository`, `service`, `controller` e `view`.
+Os pacotes seguem o padrão `br.com.ifba.[funcionalidade].[camada]`. Por exemplo, `br.com.ifba.paciente.service` guarda o Service de Paciente. As camadas são `entity`, `repository`, `service`, `controller` e `view`. No usuário há também o pacote `funcao`, com as classes `Atendente`, `TecnicoLaboratorio` e `ResponsavelTecnico` da atividade de herança e polimorfismo: elas não são tabelas do banco, por isso não ficam em `entity`.
 
 Cada tela chama o **Controller**, que chama o **Service**, que usa o **Repository** para acessar o banco. As regras do ciclo de vida da amostra ficam no `AmostraService`; as dos cadastros, no `PacienteService`, no `ExameService` e no `UsuarioService` (que exige o perfil).
 
@@ -127,7 +127,7 @@ As 9 relações entre entidades (a herança não entra na conta):
 | 8 | Laudo e Exame | N—N |
 | 9 | Perfil e Usuario | 1—N |
 
-Cada usuário tem um **perfil**, gravado na tabela `perfil` (migration V6). As classes `Atendente`, `TecnicoLaboratorio` e `ResponsavelTecnico` são da atividade de herança e polimorfismo: elas mostram o `descricaoFuncao()`, mas não são gravadas no banco.
+Cada usuário tem um **perfil**, gravado na tabela `perfil` (migration V6). As classes `Atendente`, `TecnicoLaboratorio` e `ResponsavelTecnico` (pacote `usuario.funcao`) são da atividade de herança e polimorfismo: elas mostram o `descricaoFuncao()`, mas não são gravadas no banco.
 
 ## Decisões do projeto
 
