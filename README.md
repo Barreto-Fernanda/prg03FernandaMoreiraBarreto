@@ -51,7 +51,7 @@ Depois, feche o cadastro e entre com o login e a senha criados.
 
 ### Rodar os testes
 
-Clique com o botão direito no projeto e escolha **Test**. Devem passar 89 testes. O MySQL precisa estar ligado. Os testes que usam o banco desfazem o que gravaram.
+Clique com o botão direito no projeto e escolha **Test**. Devem passar 85 testes. O MySQL precisa estar ligado. Os testes que usam o banco desfazem o que gravaram.
 
 ### Se algo der errado
 

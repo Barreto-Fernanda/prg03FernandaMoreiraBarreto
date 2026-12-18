@@ -2,16 +2,18 @@ package br.com.ifba.usuario.service;
 
 // Exceção de regra de negócio genérica (CPF inválido, senha curta, palavra proibida)
 import br.com.ifba.infrastructure.exception.NegocioException;
-// Contrato do DAO: o Service só conhece a interface, nunca a implementação concreta
-import br.com.ifba.usuario.dao.UsuarioIDao;
 // Entidade com a qual este Service trabalha
 import br.com.ifba.usuario.entity.Usuario;
 // Exceção lançada quando o login já pertence a outro usuário
 import br.com.ifba.usuario.exception.LoginDuplicadoException;
+// Repositório do Spring Data: é ele que grava e consulta os usuários no MySQL
+import br.com.ifba.usuario.repository.UsuarioRepository;
 // Validações já prontas (CPF, tamanho da senha, palavra proibida), reaproveitadas aqui
 import br.com.ifba.usuario.validar.ValidadorUsuario;
 // Tipo da lista que findAll e findByNome devolvem
 import java.util.List;
+// Permite pedir a lista em uma ordem (aqui, por id)
+import org.springframework.data.domain.Sort;
 // Lombok: gera o construtor com todos os atributos final
 import lombok.RequiredArgsConstructor;
 // Lombok: cria o atributo "log" (um Logger do SLF4J) sem escrevermos a declaração
@@ -20,67 +22,71 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 // Service de Usuario: é o "juiz do domínio". Decide se a operação pode acontecer
-// e só então entrega o usuário ao DAO. Se alguma regra falhar, ninguém chega ao banco.
+// e só então entrega o usuário ao repositório. Se alguma regra falhar, ninguém chega ao banco.
 // Nos logs aparece SÓ o login: nunca a senha nem o CPF.
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class UsuarioService implements UsuarioIService {
 
-    // O DAO com quem o Service conversa. É o tipo da INTERFACE: o Service não sabe
-    // se por trás está o MySQL ou um FakeDao de teste.
+    // O repositório com quem o Service conversa, igual aos Services de paciente, exame e perfil.
     // Precisa ser final: o @RequiredArgsConstructor só põe no construtor os atributos final
-    private final UsuarioIDao dao;
+    private final UsuarioRepository repository;
 
     // Grava um usuário novo: primeiro julga, depois persiste
     @Override
     public Usuario save(Usuario usuario) {
         log.info("Salvando usuário: {}", usuario.getLogin());
         validarRegras(usuario);
-        Usuario salvo = dao.save(usuario);
+        Usuario salvo = repository.save(usuario);
         log.info("Usuário cadastrado: {}", usuario.getLogin());
         return salvo;
     }
 
-    // Atualiza um usuário existente: as mesmas regras valem na edição
+    // Atualiza um usuário existente: as mesmas regras valem na edição.
+    // O Spring Data não tem "update": o save atualiza quando o usuário já tem id
     @Override
     public Usuario update(Usuario usuario) {
         log.info("Atualizando usuário: {}", usuario.getLogin());
         validarRegras(usuario);
-        Usuario atualizado = dao.update(usuario);
+        Usuario atualizado = repository.save(usuario);
         log.info("Usuário atualizado: {}", usuario.getLogin());
         return atualizado;
     }
 
-    // Os métodos abaixo não têm regra de negócio: só repassam ao DAO
+    // Os métodos abaixo não têm regra de negócio: só repassam ao repositório
     @Override
     public void delete(Usuario usuario) {
         log.info("Excluindo usuário: {}", usuario.getLogin());
-        dao.delete(usuario);
+        repository.delete(usuario);
     }
 
+    // O Spring Data devolve Optional; aqui devolve null quando não acha
     @Override
     public Usuario findById(Long id) {
-        return dao.findById(id);
+        return repository.findById(id).orElse(null);
     }
 
+    // Em ordem de cadastro (por id)
     @Override
     public List<Usuario> findAll() {
-        return dao.findAll();
+        return repository.findAll(Sort.by("id"));
     }
 
     @Override
     public Usuario findByLogin(String login) {
-        return dao.findByLogin(login);
+        return repository.findByLogin(login);
     }
 
+    // Texto nulo vira vazio, e texto vazio traz todos
     @Override
     public List<Usuario> findByNome(String texto) {
-        return dao.findByNome(texto);
+        String termo = (texto == null) ? "" : texto.trim();
+        return repository.findByNomeContainingIgnoreCaseOrderByNomeAsc(termo);
     }
 
     // Reúne todas as regras de negócio do usuário. Cada regra que falha LANÇA
-    // uma exceção, e o código para ali: nada chega ao DAO.
+    // uma exceção, e o código para ali: nada chega ao banco.
     // Valem para qualquer tela (ou API) que use este Service
     private void validarRegras(Usuario usuario) {
         // Regra 1: CPF precisa ser válido (11 números). O CPF em si não vai para o log
@@ -107,16 +113,16 @@ public class UsuarioService implements UsuarioIService {
         boolean loginEmUso;
         if (usuario.getId() == null) {
             // Usuário novo (ainda sem id): qualquer usuário com este login já é "outro"
-            loginEmUso = dao.existsByLogin(usuario.getLogin());
+            loginEmUso = repository.existsByLogin(usuario.getLogin());
         } else {
             // Usuário em edição: só conta se o login pertencer a alguém com id DIFERENTE do dele,
             // porque manter o próprio login não é repetição.
             // Não usamos existsByLoginAndIdNot com id nulo: em SQL, "id <> NULL" nunca é
             // verdadeiro, e um login repetido passaria despercebido.
-            loginEmUso = dao.existsByLoginAndIdNot(usuario.getLogin(), usuario.getId());
+            loginEmUso = repository.existsByLoginAndIdNot(usuario.getLogin(), usuario.getId());
         }
 
-        // Se o login já está em uso, a regra falha e nada chega ao DAO
+        // Se o login já está em uso, a regra falha e nada chega ao banco
         if (loginEmUso) {
             log.warn("Login já em uso: {}", usuario.getLogin());
             throw new LoginDuplicadoException(usuario.getLogin());
