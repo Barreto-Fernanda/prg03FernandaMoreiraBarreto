@@ -5,7 +5,7 @@ import br.com.ifba.amostra.controller.AmostraIController;
 // Amostras mostradas na tabela
 import br.com.ifba.amostra.entity.Amostra;
 // Laudo da amostra, quando já foi emitido
-import br.com.ifba.amostra.entity.Laudo;
+import br.com.ifba.laudo.entity.Laudo;
 // Status usados no filtro
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Exceção de regra de negócio lançada pelo Service
@@ -24,6 +24,8 @@ import javax.swing.JOptionPane;
 import javax.swing.ListSelectionModel;
 // Modelo da tabela: é nele que as linhas entram e saem
 import javax.swing.table.DefaultTableModel;
+// Tela de emissão e leitura do laudo
+import br.com.ifba.laudo.view.TelaEmissaoLaudo;
 
 // Painel de Status (RF04, RF05, RF06 e RF10): lista as amostras, avança e rejeita.
 // As regras ficam no Service: a tela só pede e mostra a resposta

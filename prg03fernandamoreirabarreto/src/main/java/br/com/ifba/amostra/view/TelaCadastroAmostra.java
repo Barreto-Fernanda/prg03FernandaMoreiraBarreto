@@ -5,9 +5,9 @@ import br.com.ifba.amostra.controller.AmostraIController;
 // Amostra devolvida depois do cadastro
 import br.com.ifba.amostra.entity.Amostra;
 // Exames mostrados na lista
-import br.com.ifba.amostra.entity.Exame;
+import br.com.ifba.exame.entity.Exame;
 // Pacientes mostrados no combo
-import br.com.ifba.amostra.entity.Paciente;
+import br.com.ifba.paciente.entity.Paciente;
 // Exceção de regra de negócio lançada pelo Service
 import br.com.ifba.infrastructure.exception.NegocioException;
 // Quem está cadastrando (o atendente logado)

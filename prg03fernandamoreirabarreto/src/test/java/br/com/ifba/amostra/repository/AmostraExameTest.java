@@ -3,9 +3,9 @@ package br.com.ifba.amostra.repository;
 // Entidade principal do teste
 import br.com.ifba.amostra.entity.Amostra;
 // O outro lado da relação 2
-import br.com.ifba.amostra.entity.Exame;
+import br.com.ifba.exame.entity.Exame;
 // Toda amostra precisa de um paciente
-import br.com.ifba.amostra.entity.Paciente;
+import br.com.ifba.paciente.entity.Paciente;
 // Tipo da lista usada nas comparações
 import java.util.List;
 // @Test marca cada método como um teste que o JUnit executa
@@ -20,6 +20,10 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 // Verifica se dois valores são iguais
 import static org.junit.jupiter.api.Assertions.assertEquals;
+// Repositório do Spring Data para Paciente
+import br.com.ifba.paciente.repository.PacienteRepository;
+// Repositório do Spring Data para Exame
+import br.com.ifba.exame.repository.ExameRepository;
 
 // Testa a relação 2 (Amostra N—N Exame) contra o MySQL de verdade.
 // ATENÇÃO: precisa do MySQL ligado e do application.properties real.

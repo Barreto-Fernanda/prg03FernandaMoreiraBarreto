@@ -52,6 +52,10 @@ import lombok.Setter;
 import org.hibernate.annotations.JdbcTypeCode;
 // Lista dos tipos de coluna (VARCHAR, INTEGER...)
 import org.hibernate.type.SqlTypes;
+// Paciente: dono da amostra
+import br.com.ifba.paciente.entity.Paciente;
+// Exame que pode ser pedido para a amostra
+import br.com.ifba.exame.entity.Exame;
 
 // Material biológico acompanhado pelo sistema (tabela criada pela migration V4).
 // O construtor vazio é protected: só a JPA usa. No código, a amostra sempre nasce

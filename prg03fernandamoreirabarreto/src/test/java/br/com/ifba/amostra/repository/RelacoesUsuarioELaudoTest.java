@@ -3,13 +3,13 @@ package br.com.ifba.amostra.repository;
 // Amostra registrada por um atendente
 import br.com.ifba.amostra.entity.Amostra;
 // Exames realizados que entram no laudo
-import br.com.ifba.amostra.entity.Exame;
+import br.com.ifba.exame.entity.Exame;
 // Laudo emitido por um responsável técnico
-import br.com.ifba.amostra.entity.Laudo;
+import br.com.ifba.laudo.entity.Laudo;
 // Cada linha do histórico
 import br.com.ifba.amostra.entity.MovimentacaoAmostra;
 // Toda amostra precisa de um paciente
-import br.com.ifba.amostra.entity.Paciente;
+import br.com.ifba.paciente.entity.Paciente;
 // Status usados nos testes
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Usuário do sistema
@@ -28,6 +28,8 @@ import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
 import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 // Verifica se dois valores são iguais
 import static org.junit.jupiter.api.Assertions.assertEquals;
+// Repositório do Spring Data para Laudo
+import br.com.ifba.laudo.repository.LaudoRepository;
 
 // Testa as relações 5 a 8 contra o MySQL de verdade.
 // ATENÇÃO: precisa do MySQL ligado e do application.properties real.

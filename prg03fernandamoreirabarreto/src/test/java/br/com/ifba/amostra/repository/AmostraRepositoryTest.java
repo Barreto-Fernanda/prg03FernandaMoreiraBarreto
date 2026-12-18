@@ -3,7 +3,7 @@ package br.com.ifba.amostra.repository;
 // Entidade principal do teste
 import br.com.ifba.amostra.entity.Amostra;
 // O "1" da relação 1
-import br.com.ifba.amostra.entity.Paciente;
+import br.com.ifba.paciente.entity.Paciente;
 // Status esperado da amostra recém-cadastrada
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Tipo da lista que a consulta devolve
@@ -24,6 +24,8 @@ import org.springframework.dao.DataIntegrityViolationException;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 // Verifica se o código lança a exceção esperada
 import static org.junit.jupiter.api.Assertions.assertThrows;
+// Repositório do Spring Data para Paciente
+import br.com.ifba.paciente.repository.PacienteRepository;
 
 // Testa o mapeamento da Amostra contra o MySQL de verdade.
 // ATENÇÃO: precisa do MySQL ligado e do application.properties real.

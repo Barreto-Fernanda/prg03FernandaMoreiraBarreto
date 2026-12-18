@@ -3,11 +3,11 @@ package br.com.ifba.amostra.service;
 // Entidade principal do ciclo de vida
 import br.com.ifba.amostra.entity.Amostra;
 // Exames pedidos e realizados
-import br.com.ifba.amostra.entity.Exame;
+import br.com.ifba.exame.entity.Exame;
 // Documento final da análise
-import br.com.ifba.amostra.entity.Laudo;
+import br.com.ifba.laudo.entity.Laudo;
 // Dono da amostra
-import br.com.ifba.amostra.entity.Paciente;
+import br.com.ifba.paciente.entity.Paciente;
 // Status possíveis da amostra
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Exceção que toda regra de negócio lança

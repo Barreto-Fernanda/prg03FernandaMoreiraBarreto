@@ -2,9 +2,9 @@ package br.com.ifba.login.view;
 // Contrato do Controller de Amostra: repassado ao menu principal
 import br.com.ifba.amostra.controller.AmostraIController;
 // Contrato do Controller de Exame: repassado ao menu principal
-import br.com.ifba.amostra.controller.ExameIController;
+import br.com.ifba.exame.controller.ExameIController;
 // Contrato do Controller de Paciente: repassado ao menu principal
-import br.com.ifba.amostra.controller.PacienteIController;
+import br.com.ifba.paciente.controller.PacienteIController;
 // Menu aberto depois do login
 import br.com.ifba.principal.view.TelaPrincipal;
 // Usuário que está entrando no sistema

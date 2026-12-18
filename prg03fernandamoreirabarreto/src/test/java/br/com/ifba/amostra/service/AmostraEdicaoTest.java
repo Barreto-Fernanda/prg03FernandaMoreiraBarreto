@@ -3,9 +3,9 @@ package br.com.ifba.amostra.service;
 // Amostra que usa o cadastro
 import br.com.ifba.amostra.entity.Amostra;
 // Exame usado no teste
-import br.com.ifba.amostra.entity.Exame;
+import br.com.ifba.exame.entity.Exame;
 // Paciente usado no teste
-import br.com.ifba.amostra.entity.Paciente;
+import br.com.ifba.paciente.entity.Paciente;
 // Status possíveis da amostra
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Exceção que toda regra de negócio lança

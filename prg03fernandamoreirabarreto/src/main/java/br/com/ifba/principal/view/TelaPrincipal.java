@@ -3,15 +3,15 @@ package br.com.ifba.principal.view;
 // Contrato do Controller de Amostra: entregue às telas de amostra
 import br.com.ifba.amostra.controller.AmostraIController;
 // Contrato do Controller de Exame: entregue ao cadastro de exames
-import br.com.ifba.amostra.controller.ExameIController;
+import br.com.ifba.exame.controller.ExameIController;
 // Contrato do Controller de Paciente: entregue ao cadastro de pacientes
-import br.com.ifba.amostra.controller.PacienteIController;
+import br.com.ifba.paciente.controller.PacienteIController;
 // Tela aberta pelo botão "Cadastrar Amostra"
 import br.com.ifba.amostra.view.TelaCadastroAmostra;
 // Tela aberta pelo botão "Exames"
-import br.com.ifba.amostra.view.TelaCadastroExame;
+import br.com.ifba.exame.view.TelaCadastroExame;
 // Tela aberta pelo botão "Pacientes"
-import br.com.ifba.amostra.view.TelaCadastroPaciente;
+import br.com.ifba.paciente.view.TelaCadastroPaciente;
 // Tela aberta pelo botão "Painel de Status"
 import br.com.ifba.amostra.view.TelaPainelStatus;
 // Contrato do Controller de Usuario: entregue à listagem de usuários

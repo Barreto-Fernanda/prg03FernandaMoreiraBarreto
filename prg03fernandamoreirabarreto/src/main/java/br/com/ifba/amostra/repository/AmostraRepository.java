@@ -3,7 +3,7 @@ package br.com.ifba.amostra.repository;
 // Entidade que este repositório grava e busca
 import br.com.ifba.amostra.entity.Amostra;
 // Usado como filtro na busca por paciente
-import br.com.ifba.amostra.entity.Paciente;
+import br.com.ifba.paciente.entity.Paciente;
 // Usado como filtro na busca por status
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Tipo da lista que a consulta devolve

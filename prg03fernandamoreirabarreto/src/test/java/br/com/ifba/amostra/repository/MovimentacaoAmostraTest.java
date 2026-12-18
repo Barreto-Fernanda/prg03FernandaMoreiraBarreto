@@ -5,7 +5,7 @@ import br.com.ifba.amostra.entity.Amostra;
 // Cada linha do histórico
 import br.com.ifba.amostra.entity.MovimentacaoAmostra;
 // Toda amostra precisa de um paciente
-import br.com.ifba.amostra.entity.Paciente;
+import br.com.ifba.paciente.entity.Paciente;
 // Status usados nas comparações
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Tipo da lista que a consulta devolve
@@ -28,6 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 // Verifica se o código lança a exceção esperada
 import static org.junit.jupiter.api.Assertions.assertThrows;
+// Repositório do Spring Data para Paciente
+import br.com.ifba.paciente.repository.PacienteRepository;
 
 // Testa a relação 3 (Amostra 1—N MovimentacaoAmostra) contra o MySQL de verdade.
 // ATENÇÃO: precisa do MySQL ligado e do application.properties real.

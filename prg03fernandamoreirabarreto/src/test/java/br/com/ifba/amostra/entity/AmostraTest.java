@@ -3,6 +3,10 @@ package br.com.ifba.amostra.entity;
 import br.com.ifba.amostra.enums.StatusAmostra;
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+// Paciente: dono da amostra
+import br.com.ifba.paciente.entity.Paciente;
+// Exame que pode ser pedido para a amostra
+import br.com.ifba.exame.entity.Exame;
 
 public class AmostraTest {
 

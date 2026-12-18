@@ -75,16 +75,22 @@ prg03FernandaMoreiraBarreto
         ├── main
         │   ├── java/br/com/ifba
         │   │   ├── ProjetoApplication.java    início do sistema
-        │   │   ├── amostra                    amostra, exame, paciente, histórico e laudo
+        │   │   ├── amostra                    amostra, status e histórico
+        │   │   ├── paciente                   pacientes
+        │   │   ├── exame                      exames
+        │   │   ├── laudo                      laudo
         │   │   ├── usuario                    usuários do sistema
         │   │   ├── login                      tela de login
         │   │   ├── principal                  tela principal (menu)
         │   │   └── infrastructure             id das entidades, exceções e configuração do banco
         │   └── resources
         │       ├── application.properties.exemplo
+        │       ├── imagens                    logo das telas
         │       └── db/migration               criação das tabelas (V1 a V5)
-        └── test                               testes automatizados
+        └── test                               testes automatizados, nos mesmos pacotes do código
 ```
+
+Os pacotes seguem o padrão `br.com.ifba.[funcionalidade].[camada]`. Por exemplo, `br.com.ifba.paciente.service` guarda o Service de Paciente. As camadas são `entity`, `repository`, `service`, `controller` e `view`.
 
 Cada tela chama o **Controller**, que chama o **Service**, que usa o **Repository** para acessar o banco. As regras do ciclo de vida da amostra ficam no `AmostraService`; as dos cadastros, no `PacienteService` e no `ExameService`.
 
