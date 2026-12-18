@@ -4,9 +4,15 @@ package br.com.ifba.usuario.entity;
 import br.com.ifba.usuario.interfaces.Autenticavel;
 // Superclasse que guarda o id (com @Id e @GeneratedValue) de todas as entidades
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
+// Perfil do usuário (Atendente, Técnico de Laboratório ou Responsável Técnico)
+import br.com.ifba.perfil.entity.Perfil;
 // Anotações da JPA (pacote jakarta, e não javax)
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+// Nome da coluna da chave estrangeira (perfil_id)
+import jakarta.persistence.JoinColumn;
+// Relação: vários usuários para um perfil
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 // Lombok: cada anotação gera código em tempo de compilação
 import lombok.AllArgsConstructor;
@@ -20,7 +26,7 @@ import lombok.ToString;
 // @Entity: o Hibernate passa a tratar esta classe como uma tabela do banco.
 // @Table: nome da tabela (sem isso seria "Usuario", o nome da classe).
 // @NoArgsConstructor: construtor vazio, que a JPA EXIGE (ela cria o objeto vazio e preenche).
-// @AllArgsConstructor: construtor com os 9 atributos, na ordem em que estão declarados.
+// @AllArgsConstructor: construtor com os 10 atributos, na ordem em que estão declarados.
 // @ToString(exclude = "senha"): o toString mostra os campos, mas NUNCA a senha,
 // assim ela não vaza se o objeto for escrito num log.
 // @EqualsAndHashCode: só o login entra na comparação (onlyExplicitlyIncluded).
@@ -75,6 +81,14 @@ public class Usuario extends PersistenceEntity implements Autenticavel {
     @Getter @Setter
     @Column(length = 30)
     private String cargo;
+
+    // Relação 9: vários usuários para um perfil (coluna perfil_id, criada pela migration V6).
+    // EAGER, o padrão do @ManyToOne: o perfil vem junto com o usuário,
+    // então as telas conseguem mostrá-lo mesmo depois de fechada a conexão
+    @Getter @Setter
+    @ManyToOne
+    @JoinColumn(name = "perfil_id")
+    private Perfil perfil;
 
     // Este construtor continua escrito à mão: o @AllArgsConstructor gera um de 9 parâmetros
     // e não o substitui, e os testes usam esta versão curta

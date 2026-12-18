@@ -2,6 +2,8 @@ package br.com.ifba.usuario.repository;
 
 // Entidade que este repositório guarda e consulta
 import br.com.ifba.usuario.entity.Usuario;
+// Perfil usado como filtro na busca por perfil
+import br.com.ifba.perfil.entity.Perfil;
 // Tipo da lista que as buscas devolvem
 import java.util.List;
 // Interface do Spring Data que já traz salvar, buscar, listar e remover prontos
@@ -29,6 +31,9 @@ public interface UsuarioRepository extends JpaRepository<Usuario, Long> {
 
     // Nome que CONTÉM o texto (Containing), sem diferenciar maiúsculas (IgnoreCase), em ordem alfabética
     List<Usuario> findByNomeContainingIgnoreCaseOrderByNomeAsc(String texto);
+
+    // Usuários de um perfil, em ordem alfabética: find + By + Perfil = "WHERE perfil_id = ?"
+    List<Usuario> findByPerfilOrderByNomeAsc(Perfil perfil);
 
     // CONSULTA COM @Query: usuários de um cargo cujo nome contém um trecho, em ordem alfabética.
     // Duas condições + ordenação. Como consulta derivada o nome seria

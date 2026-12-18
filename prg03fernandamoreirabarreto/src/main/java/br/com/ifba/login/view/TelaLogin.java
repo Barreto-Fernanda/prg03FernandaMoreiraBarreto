@@ -5,6 +5,8 @@ import br.com.ifba.amostra.controller.AmostraIController;
 import br.com.ifba.exame.controller.ExameIController;
 // Contrato do Controller de Paciente: repassado ao menu principal
 import br.com.ifba.paciente.controller.PacienteIController;
+// Controller de Perfil: lista os perfis para o cadastro de usuário
+import br.com.ifba.perfil.controller.PerfilIController;
 // Menu aberto depois do login
 import br.com.ifba.principal.view.TelaPrincipal;
 // Usuário que está entrando no sistema
@@ -33,14 +35,17 @@ public class TelaLogin extends javax.swing.JFrame {
     private final AmostraIController amostraController;
     private final PacienteIController pacienteController;
     private final ExameIController exameController;
+    private final PerfilIController perfilController;
 
     // Injeção de dependência: quem monta a tela (o Spring) entrega os Controllers
     public TelaLogin(UsuarioIController controller, AmostraIController amostraController,
-            PacienteIController pacienteController, ExameIController exameController) {
+            PacienteIController pacienteController, ExameIController exameController,
+            PerfilIController perfilController) {
         this.controller = controller;
         this.amostraController = amostraController;
         this.pacienteController = pacienteController;
         this.exameController = exameController;
+        this.perfilController = perfilController;
         initComponents();
     }
 
@@ -170,7 +175,7 @@ public class TelaLogin extends javax.swing.JFrame {
     // o login volta a aparecer com os campos vazios
     private void abrirMenu(Usuario usuario) {
         TelaPrincipal menu = new TelaPrincipal(amostraController, pacienteController,
-                exameController, controller, usuario);
+                exameController, controller, perfilController, usuario);
         menu.addWindowListener(new java.awt.event.WindowAdapter() {
             @Override
             public void windowClosed(java.awt.event.WindowEvent e) {
@@ -193,7 +198,7 @@ public class TelaLogin extends javax.swing.JFrame {
 
     private void btnCadastrarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCadastrarActionPerformed
         // Repassa o Controller à tela de cadastro
-        TelaCadastroUsuario tela = new TelaCadastroUsuario(controller);
+        TelaCadastroUsuario tela = new TelaCadastroUsuario(controller, perfilController);
         // O login continua aberto atrás: fechar o cadastro não encerra o programa
         tela.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         tela.setVisible(true);

@@ -8,6 +8,8 @@
    import javax.swing.table.DefaultTableModel;
       // Contrato do Controller: a tela só conhece a interface, nunca o DAO nem o Service
    import br.com.ifba.usuario.controller.UsuarioIController;
+// Controller de Perfil: lista os perfis para o cadastro de usuário
+import br.com.ifba.perfil.controller.PerfilIController;
     // Anotação do Spring que registra esta tela no contêiner (camada VIEW)
 import org.springframework.stereotype.Component;
 // Faz o Spring criar esta tela só quando alguém pedir, e não ao subir:
@@ -25,13 +27,17 @@ public class TelaListagemUsuario extends javax.swing.JFrame {
               // Controller recebido pelo construtor (a tela não cria nada, só recebe)
        private final UsuarioIController controller;
 
+       // Repassado para a tela de cadastro, que mostra a caixa de perfis
+       private final PerfilIController perfilController;
+
        // Usuários que estão aparecendo na tabela, na mesma ordem das linhas
        // (a linha 0 da tabela é o item 0 da lista, e assim por diante)
        private List<Usuario> usuariosExibidos = new ArrayList<>();
 
               // Injeção de dependência: quem monta a tela entrega o Controller
-       public TelaListagemUsuario(UsuarioIController controller) {
+       public TelaListagemUsuario(UsuarioIController controller, PerfilIController perfilController) {
            this.controller = controller;
+           this.perfilController = perfilController;
            initComponents();
            carregarTabela();
        }
@@ -51,7 +57,7 @@ public class TelaListagemUsuario extends javax.swing.JFrame {
        private void preencherTabela(List<Usuario> lista) {
            // Modelo novo, com as mesmas 5 colunas e sem deixar editar a célula digitando
            DefaultTableModel modelo = new DefaultTableModel(
-                   new Object[]{"Nome", "CPF", "Login", "E-mail", "Telefone"}, 0) {
+                   new Object[]{"Nome", "CPF", "Login", "Perfil", "E-mail", "Telefone"}, 0) {
                @Override
                public boolean isCellEditable(int linha, int coluna) {
                    return false;
@@ -59,7 +65,9 @@ public class TelaListagemUsuario extends javax.swing.JFrame {
            };
            for (Usuario u : lista) {
                modelo.addRow(new Object[]{
-                   u.getNome(), u.getCpf(), u.getLogin(), u.getEmail(), u.getTelefone()
+                   u.getNome(), u.getCpf(), u.getLogin(),
+                   u.getPerfil() == null ? "" : u.getPerfil().getNome(),
+                   u.getEmail(), u.getTelefone()
                });
            }
            tblUsuarios.setModel(modelo);
@@ -193,7 +201,7 @@ public class TelaListagemUsuario extends javax.swing.JFrame {
     private void btnNovoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnNovoActionPerformed
                // 1. Abre a tela de cadastro em modo "usuário novo", passando o mesmo Controller
         //    (usamos o construtor que só recebe o Controller, sem usuário para editar)
-        TelaCadastroUsuario tela = new TelaCadastroUsuario(controller);
+        TelaCadastroUsuario tela = new TelaCadastroUsuario(controller, perfilController);
 
         // 2. Fechar pelo X deve fechar só esta janela, sem encerrar o programa inteiro
         tela.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -261,7 +269,7 @@ public class TelaListagemUsuario extends javax.swing.JFrame {
         Usuario usuario = usuariosExibidos.get(linha);
 
                 // 3. Abre a tela de cadastro em modo edição, passando o Controller e o usuário escolhido
-        TelaCadastroUsuario tela = new TelaCadastroUsuario(controller, usuario);
+        TelaCadastroUsuario tela = new TelaCadastroUsuario(controller, perfilController, usuario);
 
         // 4. A tela de cadastro, por padrão, encerra o programa inteiro ao fechar no X.
         //    Aqui só fechar a janela de edição, sem derrubar a listagem.

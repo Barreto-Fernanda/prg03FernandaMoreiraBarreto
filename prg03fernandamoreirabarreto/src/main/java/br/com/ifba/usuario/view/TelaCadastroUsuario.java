@@ -4,6 +4,13 @@ import br.com.ifba.usuario.validar.ValidadorUsuario;
 import br.com.ifba.usuario.entity.Usuario;
 // Contrato do Controller: a tela só conhece a interface, nunca o DAO nem o Service
 import br.com.ifba.usuario.controller.UsuarioIController;
+// Controller de Perfil: lista os perfis para o cadastro de usuário
+import br.com.ifba.perfil.controller.PerfilIController;
+// Perfil escolhido na caixa de perfis
+import br.com.ifba.perfil.entity.Perfil;
+// Lista com os perfis, na mesma ordem da caixa
+import java.util.ArrayList;
+import java.util.List;
 // Exceção de regra de negócio lançada pelo Service (CPF inválido, senha curta, palavra proibida)
 import br.com.ifba.infrastructure.exception.NegocioException;
 import br.com.ifba.usuario.exception.LoginDuplicadoException;
@@ -23,12 +30,20 @@ import org.springframework.beans.factory.annotation.Autowired;
               // Controller que recebe os pedidos da tela: ela só chama controller.save(...)
        private final UsuarioIController controller;
 
+       // Controller que entrega os perfis da caixa de escolha
+       private final PerfilIController perfilController;
+
+       // Perfis que estão na caixa, na mesma ordem das opções
+       private List<Perfil> perfis = new ArrayList<>();
+
               // @Autowired no CONSTRUTOR: com dois construtores, o Spring precisa saber qual usar.
        // O outro (com Usuario) só é chamado pela listagem, com new
        @Autowired
-       public TelaCadastroUsuario(UsuarioIController controller) {
+       public TelaCadastroUsuario(UsuarioIController controller, PerfilIController perfilController) {
            this.controller = controller;
+           this.perfilController = perfilController;
            initComponents();
+           carregarPerfis();
        }
        
            // Guarda o usuário que está sendo editado.
@@ -37,13 +52,38 @@ import org.springframework.beans.factory.annotation.Autowired;
     
     // Construtor usado pelo botão Editar da tela de listagem:
     // recebe o repositório e o usuário escolhido, e abre a tela já preenchida
-        public TelaCadastroUsuario(UsuarioIController controller, Usuario usuarioEmEdicao) {
+        public TelaCadastroUsuario(UsuarioIController controller, PerfilIController perfilController,
+                Usuario usuarioEmEdicao) {
         this.controller = controller;
+        this.perfilController = perfilController;
         this.usuarioEmEdicao = usuarioEmEdicao;
         initComponents();   // desenha a tela
+        carregarPerfis();   // enche a caixa de perfis
         preencherCampos();  // coloca os dados do usuário nos campos
         setTitle("Editar Usuário");               // muda o título da janela
         btnCadastrar.setText("Salvar alterações"); // muda o texto do botão
+    }
+
+    // Busca os perfis no banco e coloca o nome de cada um na caixa, sem nenhum escolhido
+    private void carregarPerfis() {
+        try {
+            perfis = perfilController.listar();
+        } catch (RuntimeException e) {
+            JOptionPane.showMessageDialog(this,
+                    "Não foi possível carregar os perfis: " + e.getMessage(),
+                    "Erro", JOptionPane.ERROR_MESSAGE);
+        }
+        cmbPerfil.removeAllItems();
+        for (Perfil perfil : perfis) {
+            cmbPerfil.addItem(perfil.getNome());
+        }
+        cmbPerfil.setSelectedIndex(-1); // -1 = nenhum: obriga a escolher
+    }
+
+    // Perfil escolhido na caixa, ou null se nenhum foi
+    private Perfil perfilEscolhido() {
+        int posicao = cmbPerfil.getSelectedIndex();
+        return posicao == -1 ? null : perfis.get(posicao);
     }
 
     // Copia os dados do usuário para os campos da tela
@@ -55,6 +95,13 @@ import org.springframework.beans.factory.annotation.Autowired;
         txtTelefone.setText(usuarioEmEdicao.getTelefone());
         txtEmail.setText(usuarioEmEdicao.getEmail());
         txtLogin.setText(usuarioEmEdicao.getLogin());
+        // Marca na caixa o perfil atual do usuário (compara pelo id)
+        for (int posicao = 0; posicao < perfis.size(); posicao++) {
+            if (usuarioEmEdicao.getPerfil() != null
+                    && perfis.get(posicao).getId().equals(usuarioEmEdicao.getPerfil().getId())) {
+                cmbPerfil.setSelectedIndex(posicao);
+            }
+        }
         // A senha entra nos dois campos para a validação da tela continuar passando.
         // Se quiser trocar a senha, é só digitar outra nos dois.
         txtSenha.setText(usuarioEmEdicao.getSenha());
@@ -91,6 +138,8 @@ import org.springframework.beans.factory.annotation.Autowired;
         btnCadastrar = new javax.swing.JButton();
         btnCancelar = new javax.swing.JButton();
         cmbGenero = new javax.swing.JComboBox<>();
+        lblPerfil = new javax.swing.JLabel();
+        cmbPerfil = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.EXIT_ON_CLOSE);
         setTitle("Tela de Cadastro");
@@ -139,6 +188,9 @@ import org.springframework.beans.factory.annotation.Autowired;
         cmbGenero.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Feminino", "Masculino", "Outro" }));
         cmbGenero.addActionListener(this::cmbGeneroActionPerformed);
 
+        lblPerfil.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        lblPerfil.setText("Perfil:");
+
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(
@@ -156,7 +208,8 @@ import org.springframework.beans.factory.annotation.Autowired;
                             .addComponent(Email, javax.swing.GroupLayout.PREFERRED_SIZE, 61, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(Login, javax.swing.GroupLayout.PREFERRED_SIZE, 69, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(Senha, javax.swing.GroupLayout.PREFERRED_SIZE, 69, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(ConfirmarSenha))
+                            .addComponent(ConfirmarSenha)
+                            .addComponent(lblPerfil, javax.swing.GroupLayout.PREFERRED_SIZE, 69, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(40, 40, 40))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, layout.createSequentialGroup()
                         .addComponent(btnCadastrar, javax.swing.GroupLayout.PREFERRED_SIZE, 103, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -171,7 +224,8 @@ import org.springframework.beans.factory.annotation.Autowired;
                     .addComponent(txtSenha)
                     .addComponent(txtConfirmarSenha)
                     .addComponent(btnCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 104, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(cmbGenero, javax.swing.GroupLayout.PREFERRED_SIZE, 154, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cmbGenero, javax.swing.GroupLayout.PREFERRED_SIZE, 154, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(cmbPerfil, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addContainerGap(35, Short.MAX_VALUE))
         );
         layout.setVerticalGroup(
@@ -213,7 +267,11 @@ import org.springframework.beans.factory.annotation.Autowired;
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(txtConfirmarSenha, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(ConfirmarSenha))
-                .addGap(66, 66, 66)
+                .addGap(18, 18, 18)
+                .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(lblPerfil)
+                    .addComponent(cmbPerfil, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(48, 48, 48)
                 .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnCadastrar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(btnCancelar, javax.swing.GroupLayout.PREFERRED_SIZE, 34, javax.swing.GroupLayout.PREFERRED_SIZE))
@@ -249,6 +307,10 @@ import org.springframework.beans.factory.annotation.Autowired;
             mostrarErro("As senhas não coincidem.");
             return false;
         }
+        if (perfilEscolhido() == null) {
+            mostrarErro("Escolha o perfil do usuário.");
+            return false;
+        }
         return true;
     }
 
@@ -266,6 +328,7 @@ import org.springframework.beans.factory.annotation.Autowired;
         usuario.setEmail(txtEmail.getText());
         usuario.setLogin(txtLogin.getText());
         usuario.setSenha(new String(txtSenha.getPassword()));
+        usuario.setPerfil(perfilEscolhido());
         return usuario;
     }
 
@@ -356,8 +419,10 @@ import org.springframework.beans.factory.annotation.Autowired;
     private javax.swing.JButton btnCadastrar;
     private javax.swing.JButton btnCancelar;
     private javax.swing.JComboBox<String> cmbGenero;
+    private javax.swing.JComboBox<String> cmbPerfil;
     private javax.swing.JTextField lblDataNascimento;
     private javax.swing.JTextField lblNomeCompleto;
+    private javax.swing.JLabel lblPerfil;
     private javax.swing.JPasswordField txtConfirmarSenha;
     private javax.swing.JTextField txtCpf;
     private javax.swing.JTextField txtEmail;

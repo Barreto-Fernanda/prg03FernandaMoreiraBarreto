@@ -6,6 +6,8 @@ import br.com.ifba.amostra.controller.AmostraIController;
 import br.com.ifba.exame.controller.ExameIController;
 // Contrato do Controller de Paciente: entregue ao cadastro de pacientes
 import br.com.ifba.paciente.controller.PacienteIController;
+// Controller de Perfil: lista os perfis para o cadastro de usuário
+import br.com.ifba.perfil.controller.PerfilIController;
 // Tela aberta pelo botão "Cadastrar Amostra"
 import br.com.ifba.amostra.view.TelaCadastroAmostra;
 // Tela aberta pelo botão "Exames"
@@ -31,20 +33,25 @@ public class TelaPrincipal extends javax.swing.JFrame {
     private final PacienteIController pacienteController;
     private final ExameIController exameController;
     private final UsuarioIController usuarioController;
+    private final PerfilIController perfilController;
 
     // Usuário logado: vai junto em cada ação, para o histórico saber quem fez
     private final Usuario usuarioLogado;
 
     public TelaPrincipal(AmostraIController amostraController,
             PacienteIController pacienteController, ExameIController exameController,
-            UsuarioIController usuarioController, Usuario usuarioLogado) {
+            UsuarioIController usuarioController, PerfilIController perfilController,
+            Usuario usuarioLogado) {
         this.amostraController = amostraController;
         this.pacienteController = pacienteController;
         this.exameController = exameController;
         this.usuarioController = usuarioController;
+        this.perfilController = perfilController;
         this.usuarioLogado = usuarioLogado;
         initComponents();
-        lblUsuario.setText("Usuário: " + usuarioLogado.getNome());
+        // Mostra quem entrou e com qual perfil
+        String perfil = usuarioLogado.getPerfil() == null ? "sem perfil" : usuarioLogado.getPerfil().getNome();
+        lblUsuario.setText("Usuário: " + usuarioLogado.getNome() + " (" + perfil + ")");
         setLocationRelativeTo(null); // abre no centro da tela
     }
 
@@ -164,7 +171,7 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }//GEN-LAST:event_btnExamesActionPerformed
 
     private void btnUsuariosActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnUsuariosActionPerformed
-        TelaListagemUsuario tela = new TelaListagemUsuario(usuarioController);
+        TelaListagemUsuario tela = new TelaListagemUsuario(usuarioController, perfilController);
         // Fechar a listagem no X volta ao menu, sem encerrar o programa
         tela.setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         tela.setLocationRelativeTo(this);
