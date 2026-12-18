@@ -88,7 +88,7 @@ prg03FernandaMoreiraBarreto
         │   └── resources
         │       ├── application.properties.exemplo
         │       ├── imagens                    logo das telas
-        │       └── db/migration               criação das tabelas (V1 a V6)
+        │       └── db/migration               criação das tabelas (V1 a V7)
         └── test                               testes automatizados, nos mesmos pacotes do código
 ```
 

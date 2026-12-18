@@ -14,6 +14,8 @@ import br.com.ifba.paciente.entity.Paciente;
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Usuário do sistema
 import br.com.ifba.usuario.entity.Usuario;
+// Busca o perfil pelo nome (os perfis vêm da migration V6)
+import br.com.ifba.perfil.repository.PerfilRepository;
 // Tipo da lista usada nas comparações
 import java.util.List;
 // @Test marca cada método como um teste que o JUnit executa
@@ -52,17 +54,20 @@ class RelacoesUsuarioELaudoTest {
     @Autowired
     private TestEntityManager entityManager;
 
+    @Autowired
+    private PerfilRepository perfilRepository;
+
     // CPF de 11 dígitos que não se repete
     private String cpfUnico() {
         return String.format("%011d",
                 Math.floorMod(System.nanoTime() + contador++, 100_000_000_000L));
     }
 
-    // Grava um usuário com o cargo informado
-    private Usuario novoUsuario(String nome, String cargo) {
+    // Grava um usuário com o perfil informado
+    private Usuario novoUsuario(String nome, String nomePerfil) {
         String cpf = cpfUnico();
         Usuario usuario = new Usuario(nome, cpf, "teste_" + cpf, "Senha123");
-        usuario.setCargo(cargo);
+        usuario.setPerfil(perfilRepository.findByNome(nomePerfil));
         return entityManager.persist(usuario);
     }
 
@@ -94,7 +99,7 @@ class RelacoesUsuarioELaudoTest {
     @Test
     void historicoGuardaQuemFezCadaMudanca() {
         Amostra amostra = novaAmostra(novoUsuario("Ana Atendente", "Atendente"));
-        amostra.alterarStatus(StatusAmostra.EM_ANALISE, novoUsuario("Téo Técnico", "Técnico"));
+        amostra.alterarStatus(StatusAmostra.EM_ANALISE, novoUsuario("Téo Técnico", "Técnico de Laboratório"));
         gravarELimpar();
 
         List<String> nomes = movimentacaoRepository

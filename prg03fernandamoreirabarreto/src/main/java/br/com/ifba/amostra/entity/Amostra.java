@@ -4,7 +4,7 @@ package br.com.ifba.amostra.entity;
 import br.com.ifba.amostra.enums.StatusAmostra;
 // Superclasse que guarda o id (com @Id e @GeneratedValue) de todas as entidades
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
-// Usuário do sistema (atendente, técnico ou responsável técnico, conforme o cargo)
+// Usuário do sistema (atendente, técnico ou responsável técnico, conforme o perfil)
 import br.com.ifba.usuario.entity.Usuario;
 // Diz quais operações na amostra se repetem nos objetos ligados a ela
 import jakarta.persistence.CascadeType;

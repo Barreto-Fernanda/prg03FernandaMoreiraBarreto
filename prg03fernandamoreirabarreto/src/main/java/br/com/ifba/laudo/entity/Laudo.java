@@ -2,7 +2,7 @@ package br.com.ifba.laudo.entity;
 
 // Superclasse que guarda o id (com @Id e @GeneratedValue) de todas as entidades
 import br.com.ifba.infrastructure.entity.PersistenceEntity;
-// Usuário do sistema (atendente, técnico ou responsável técnico, conforme o cargo)
+// Usuário do sistema (atendente, técnico ou responsável técnico, conforme o perfil)
 import br.com.ifba.usuario.entity.Usuario;
 // Configura a coluna do banco (obrigatória, tamanho)
 import jakarta.persistence.Column;
