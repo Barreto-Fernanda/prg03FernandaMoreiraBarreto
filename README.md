@@ -51,7 +51,7 @@ Depois, feche o cadastro e entre com o login e a senha criados.
 
 ### Rodar os testes
 
-Clique com o botão direito no projeto e escolha **Test**. Devem passar 85 testes. O MySQL precisa estar ligado. Os testes que usam o banco desfazem o que gravaram.
+Clique com o botão direito no projeto e escolha **Test**. Devem passar 86 testes. O MySQL precisa estar ligado. Os testes que usam o banco desfazem o que gravaram.
 
 ### Se algo der errado
 
@@ -94,7 +94,7 @@ prg03FernandaMoreiraBarreto
 
 Os pacotes seguem o padrão `br.com.ifba.[funcionalidade].[camada]`. Por exemplo, `br.com.ifba.paciente.service` guarda o Service de Paciente. As camadas são `entity`, `repository`, `service`, `controller` e `view`.
 
-Cada tela chama o **Controller**, que chama o **Service**, que usa o **Repository** para acessar o banco. As regras do ciclo de vida da amostra ficam no `AmostraService`; as dos cadastros, no `PacienteService` e no `ExameService`.
+Cada tela chama o **Controller**, que chama o **Service**, que usa o **Repository** para acessar o banco. As regras do ciclo de vida da amostra ficam no `AmostraService`; as dos cadastros, no `PacienteService`, no `ExameService` e no `UsuarioService` (que exige o perfil).
 
 ## O que dá para cadastrar, editar e remover
 

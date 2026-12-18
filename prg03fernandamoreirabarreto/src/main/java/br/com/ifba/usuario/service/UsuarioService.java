@@ -1,6 +1,6 @@
 package br.com.ifba.usuario.service;
 
-// Exceção de regra de negócio genérica (CPF inválido, senha curta, palavra proibida)
+// Exceção de regra de negócio genérica (CPF inválido, senha curta, palavra proibida, sem perfil)
 import br.com.ifba.infrastructure.exception.NegocioException;
 // Entidade com a qual este Service trabalha
 import br.com.ifba.usuario.entity.Usuario;
@@ -107,7 +107,13 @@ public class UsuarioService implements UsuarioIService {
             throw new NegocioException("Login contém palavra não permitida.");
         }
 
-        // Regra 4: o login não pode pertencer a OUTRO usuário.
+        // Regra 4: todo usuário precisa de um perfil (Atendente, Técnico ou Responsável Técnico)
+        if (usuario.getPerfil() == null) {
+            log.warn("Usuário sem perfil: {}", usuario.getLogin());
+            throw new NegocioException("Escolha o perfil do usuário.");
+        }
+
+        // Regra 5: o login não pode pertencer a OUTRO usuário.
         // Faz a pergunta direta ("existe?"), e o banco responde só sim ou não,
         // sem trazer nenhum dado do usuário.
         boolean loginEmUso;

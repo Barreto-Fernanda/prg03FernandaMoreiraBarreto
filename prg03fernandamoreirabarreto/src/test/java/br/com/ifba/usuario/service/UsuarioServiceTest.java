@@ -8,6 +8,8 @@ import br.com.ifba.usuario.entity.Usuario;
 import br.com.ifba.usuario.exception.LoginDuplicadoException;
 // Repositório usado para conferir o que ficou (ou não) gravado no banco
 import br.com.ifba.usuario.repository.UsuarioRepository;
+// Busca o perfil pelo nome (os perfis vêm da migration V6)
+import br.com.ifba.perfil.repository.PerfilRepository;
 // @Test marca cada método como um teste que o JUnit executa
 import org.junit.jupiter.api.Test;
 // Pede ao Spring que entregue os objetos prontos (injeção de dependência)
@@ -53,6 +55,9 @@ class UsuarioServiceTest {
     @Autowired
     private TestEntityManager entityManager;
 
+    @Autowired
+    private PerfilRepository perfilRepository;
+
     // Número que não se repete: assim os usuários do teste não batem com os do seu banco
     private long unico() {
         return System.nanoTime() + contador++;
@@ -68,9 +73,11 @@ class UsuarioServiceTest {
         return "usr" + unico();
     }
 
-    // Monta um usuário que passa em todas as regras
+    // Monta um usuário que passa em todas as regras (inclusive a do perfil)
     private Usuario usuarioValido(String nome, String login) {
-        return new Usuario(nome, cpfNovo(), login, "Senha123");
+        Usuario usuario = new Usuario(nome, cpfNovo(), login, "Senha123");
+        usuario.setPerfil(perfilRepository.findByNome("Atendente"));
+        return usuario;
     }
 
     // Manda tudo para o banco e esvazia a memória do Hibernate. Assim o objeto
@@ -127,6 +134,19 @@ class UsuarioServiceTest {
         NegocioException erro = assertThrows(NegocioException.class, () -> service.save(u));
 
         assertEquals("Login contém palavra não permitida.", erro.getMessage());
+        assertNull(repository.findByLogin(login));
+    }
+
+    // Regra: todo usuário precisa de um perfil
+    @Test
+    void saveSemPerfilLancaNegocioException() {
+        String login = loginNovo();
+        Usuario u = usuarioValido("Ana Souza", login);
+        u.setPerfil(null);
+
+        NegocioException erro = assertThrows(NegocioException.class, () -> service.save(u));
+
+        assertEquals("Escolha o perfil do usuário.", erro.getMessage());
         assertNull(repository.findByLogin(login));
     }
 
